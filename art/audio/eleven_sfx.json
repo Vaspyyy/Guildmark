@@ -6580,6 +6580,892 @@
    "max_len": 1.88,
    "rms_db": -21.46,
    "peak_db": -1.0
+  },
+  "trade/pack_clink1": {
+   "prompt": "Pots and pans clinking in a pack",
+   "generation": "1YcHVfOtNBGetKEW8V9C",
+   "seconds": 0.6,
+   "max_len": 0.59,
+   "rms_db": -16.63,
+   "peak_db": -1.0
+  },
+  "trade/pack_clink2": {
+   "prompt": "Pots and pans clinking in a pack",
+   "generation": "bABoJ7KYXOHt6cEhsqoV",
+   "seconds": 0.6,
+   "max_len": 0.58,
+   "rms_db": -17.3,
+   "peak_db": -1.0
+  },
+  "trade/pack_clink3": {
+   "prompt": "Pots and pans clinking in a pack",
+   "generation": "z0nDeoKeG2vSv5ecIMaN",
+   "seconds": 0.6,
+   "max_len": 0.53,
+   "rms_db": -16.57,
+   "peak_db": -1.0
+  },
+  "trade/pack_clink4": {
+   "prompt": "Pots and pans clinking in a pack",
+   "generation": "WCNvV7pzYG8dgE55zT9s",
+   "seconds": 0.6,
+   "max_len": 0.62,
+   "rms_db": -19.57,
+   "peak_db": -1.0
+  },
+  "trade/hunt_shout1": {
+   "prompt": "Rough outlaw barking a short aggressive shout, no words",
+   "generation": "q0ThpNObLJYr6LlNKV28",
+   "seconds": 2.0,
+   "max_len": 1.05,
+   "rms_db": -19.33,
+   "peak_db": -1.0
+  },
+  "trade/hunt_shout2": {
+   "prompt": "Rough outlaw barking a short aggressive shout, no words",
+   "generation": "Ilu1OdHQUAdlTKgbTq5m",
+   "seconds": 2.0,
+   "max_len": 2.1,
+   "rms_db": -19.4,
+   "peak_db": -1.0
+  },
+  "trade/hunt_shout3": {
+   "prompt": "Rough outlaw barking a short aggressive shout, no words",
+   "generation": "kHjs6L85nStqg1dyrGu2",
+   "seconds": 2.0,
+   "max_len": 1.95,
+   "rms_db": -17.18,
+   "peak_db": -1.0
+  },
+  "trade/guard_step1": {
+   "prompt": "Spear butt struck on a stone floor",
+   "generation": "EKwHhd7KE0jHceHDeUL8",
+   "seconds": 0.8,
+   "max_len": 0.75,
+   "rms_db": -19.51,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "trade/guard_step2": {
+   "prompt": "Spear butt struck on a stone floor",
+   "generation": "yeeZqNGF4cLIDzL9tY1t",
+   "seconds": 0.8,
+   "max_len": 0.73,
+   "rms_db": -20.05,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "trade/guard_step3": {
+   "prompt": "Spear butt struck on a stone floor",
+   "generation": "dTohcISebKFHZkGTO8AH",
+   "seconds": 0.8,
+   "max_len": 0.7,
+   "rms_db": -20.56,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "stall/set_out1": {
+   "prompt": "Goods set out on a wooden market stall, baskets and pots placed down",
+   "generation": "eZHd4uRiNBzgi4DYSM5b",
+   "seconds": 1.2,
+   "max_len": 0.95,
+   "rms_db": -19.4,
+   "peak_db": -1.0
+  },
+  "stall/set_out2": {
+   "prompt": "Goods set out on a wooden market stall, baskets and pots placed down",
+   "generation": "MXy5zmm2uZ2behD7kOQE",
+   "seconds": 1.2,
+   "max_len": 1.11,
+   "rms_db": -21.48,
+   "peak_db": -1.0
+  },
+  "stall/set_out3": {
+   "prompt": "Goods set out on a wooden market stall, baskets and pots placed down",
+   "generation": "dPEUqiE49pekASiufsKH",
+   "seconds": 1.2,
+   "max_len": 1.2,
+   "rms_db": -18.37,
+   "peak_db": -1.0
+  },
+  "stall/till1": {
+   "prompt": "Coins clinking into a wooden till",
+   "generation": "A6ZK7m9vZGpROFrChQBy",
+   "seconds": 0.8,
+   "max_len": 0.71,
+   "rms_db": -22.0,
+   "peak_db": -1.0
+  },
+  "stall/till2": {
+   "prompt": "Coins clinking into a wooden till",
+   "generation": "VvUHZWmmkbefxdEH8D6H",
+   "seconds": 0.8,
+   "max_len": 0.79,
+   "rms_db": -23.38,
+   "peak_db": -1.0
+  },
+  "stall/till3": {
+   "prompt": "Coins clinking into a wooden till",
+   "generation": "Rb24bAUtZFmaCRK1E3Rv",
+   "seconds": 0.8,
+   "max_len": 0.67,
+   "rms_db": -21.46,
+   "peak_db": -1.0
+  },
+  "homestead/carter_wheels1": {
+   "prompt": "Cart wheels rumbling briefly on a dirt road",
+   "generation": "RwxGA9PUyWJsJqXQTCua",
+   "seconds": 1.5,
+   "max_len": 1.5,
+   "rms_db": -21.14,
+   "peak_db": -1.0
+  },
+  "homestead/carter_wheels2": {
+   "prompt": "Cart wheels rumbling briefly on a dirt road",
+   "generation": "OnKOQm5yEocFlFfKHl0w",
+   "seconds": 1.5,
+   "max_len": 1.5,
+   "rms_db": -21.12,
+   "peak_db": -1.0
+  },
+  "homestead/carter_wheels3": {
+   "prompt": "Cart wheels rumbling briefly on a dirt road",
+   "generation": "cgWVsn9eDQxkJXbL4UrL",
+   "seconds": 1.5,
+   "max_len": 1.5,
+   "rms_db": -20.44,
+   "peak_db": -1.0
+  },
+  "homestead/carter_load1": {
+   "prompt": "Sack thrown onto a wooden cart",
+   "generation": "sTRD3GfPL86fARDljHRo",
+   "seconds": 0.9,
+   "max_len": 0.86,
+   "rms_db": -18.29,
+   "peak_db": -1.0
+  },
+  "homestead/carter_load2": {
+   "prompt": "Sack thrown onto a wooden cart",
+   "generation": "va348dn6pmtcvk9keKYl",
+   "seconds": 0.9,
+   "max_len": 0.83,
+   "rms_db": -16.52,
+   "peak_db": -1.0
+  },
+  "homestead/carter_load3": {
+   "prompt": "Sack thrown onto a wooden cart",
+   "generation": "9Rl8uy4f0ZL8uDkG2Otm",
+   "seconds": 0.9,
+   "max_len": 0.86,
+   "rms_db": -19.75,
+   "peak_db": -1.0
+  },
+  "homestead/stake1": {
+   "prompt": "Wooden stake knocked into the earth with a mallet",
+   "generation": "SFX0f3R8D1kRbQikZE6g",
+   "seconds": 0.8,
+   "max_len": 0.74,
+   "rms_db": -15.13,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "homestead/stake2": {
+   "prompt": "Wooden stake knocked into the earth with a mallet",
+   "generation": "5b5LyL5N2mKc5Q6AmHh3",
+   "seconds": 0.8,
+   "max_len": 0.74,
+   "rms_db": -14.47,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "homestead/stake3": {
+   "prompt": "Wooden stake knocked into the earth with a mallet",
+   "generation": "Zh5M5jLS0gG2BRFdyeEV",
+   "seconds": 0.8,
+   "max_len": 0.7,
+   "rms_db": -17.22,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "homestead/hammer1": {
+   "prompt": "Hammer striking a nail into wood, one hit",
+   "generation": "ZqZaSsGzTJoJXukdQCVq",
+   "seconds": 0.8,
+   "max_len": 0.7,
+   "rms_db": -16.63,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "homestead/hammer2": {
+   "prompt": "Hammer striking a nail into wood, one hit",
+   "generation": "4MLk6iWPp7WmKpJj70MI",
+   "seconds": 0.8,
+   "max_len": 0.7,
+   "rms_db": -17.13,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "homestead/hammer3": {
+   "prompt": "Hammer striking a nail into wood, one hit",
+   "generation": "4dp499tleQop1mC21Gkz",
+   "seconds": 0.8,
+   "max_len": 0.77,
+   "rms_db": -14.03,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "homestead/hammer4": {
+   "prompt": "Hammer striking a nail into wood, one hit",
+   "generation": "uDiswXWlevN3nSiwoyic",
+   "seconds": 0.8,
+   "max_len": 0.71,
+   "rms_db": -19.15,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "homestead/saw1": {
+   "prompt": "Hand saw cutting wood, a few strokes",
+   "generation": "NpI4FMBqAKemJM89LY2S",
+   "seconds": 1.5,
+   "max_len": 1.5,
+   "rms_db": -23.43,
+   "peak_db": -1.0
+  },
+  "homestead/saw2": {
+   "prompt": "Hand saw cutting wood, a few strokes",
+   "generation": "EzhR6Ek1TCQnXwrqGhLo",
+   "seconds": 1.5,
+   "max_len": 1.47,
+   "rms_db": -23.64,
+   "peak_db": -1.0
+  },
+  "homestead/saw3": {
+   "prompt": "Hand saw cutting wood, a few strokes",
+   "generation": "dLQf6rEw4ws35z1wDF1z",
+   "seconds": 1.5,
+   "max_len": 1.48,
+   "rms_db": -23.99,
+   "peak_db": -1.0
+  },
+  "homestead/dig1": {
+   "prompt": "Shovel digging into earth",
+   "generation": "6Wdn0355tIYKLkhIuGqy",
+   "seconds": 1.2,
+   "max_len": 1.11,
+   "rms_db": -20.99,
+   "peak_db": -1.0
+  },
+  "homestead/dig2": {
+   "prompt": "Shovel digging into earth",
+   "generation": "0YUBTklEumor25xJvSIi",
+   "seconds": 1.2,
+   "max_len": 1.12,
+   "rms_db": -19.19,
+   "peak_db": -1.0
+  },
+  "homestead/dig3": {
+   "prompt": "Shovel digging into earth",
+   "generation": "2qgiw1kEfOO6dWIdRhjo",
+   "seconds": 1.2,
+   "max_len": 1.12,
+   "rms_db": -20.61,
+   "peak_db": -1.0
+  },
+  "homestead/deliver1": {
+   "prompt": "Building materials stowed, planks and stones set down",
+   "generation": "KJOcOmTlWYW9NbwtVjHt",
+   "seconds": 0.7,
+   "max_len": 0.67,
+   "rms_db": -18.82,
+   "peak_db": -1.0
+  },
+  "homestead/deliver2": {
+   "prompt": "Building materials stowed, planks and stones set down",
+   "generation": "rXt9l7VhLPyoL0qiVZ6p",
+   "seconds": 0.7,
+   "max_len": 0.58,
+   "rms_db": -19.4,
+   "peak_db": -1.0
+  },
+  "homestead/deliver3": {
+   "prompt": "Building materials stowed, planks and stones set down",
+   "generation": "RplhE3l22SEV3k5l5QnB",
+   "seconds": 0.7,
+   "max_len": 0.64,
+   "rms_db": -15.76,
+   "peak_db": -1.0
+  },
+  "homestead/scaffold1": {
+   "prompt": "Wooden scaffolding poles rattling",
+   "generation": "2gXiUtJXAe4oTN5n5wfh",
+   "seconds": 1.2,
+   "max_len": 0.92,
+   "rms_db": -20.65,
+   "peak_db": -1.0
+  },
+  "homestead/scaffold2": {
+   "prompt": "Wooden scaffolding poles rattling",
+   "generation": "yj2ZLDNog7fl54dWSrC9",
+   "seconds": 1.2,
+   "max_len": 1.2,
+   "rms_db": -20.69,
+   "peak_db": -1.0
+  },
+  "homestead/scaffold3": {
+   "prompt": "Wooden scaffolding poles rattling",
+   "generation": "TNpudo8X8j7dOtyqVF9v",
+   "seconds": 1.2,
+   "max_len": 0.67,
+   "rms_db": -21.38,
+   "peak_db": -1.0
+  },
+  "magic/arc_bolt_cast1": {
+   "prompt": "Lightning bolt spell cast, sharp electric crackle and zap",
+   "generation": "ohXcMYOLs0BFUqaNfTpx",
+   "seconds": 0.8,
+   "max_len": 0.72,
+   "rms_db": -18.04,
+   "peak_db": -1.0
+  },
+  "magic/arc_bolt_cast2": {
+   "prompt": "Lightning bolt spell cast, sharp electric crackle and zap",
+   "generation": "a5NtYT5355bWlkLz67WW",
+   "seconds": 0.8,
+   "max_len": 0.75,
+   "rms_db": -18.31,
+   "peak_db": -1.0
+  },
+  "magic/arc_bolt_cast3": {
+   "prompt": "Lightning bolt spell cast, sharp electric crackle and zap",
+   "generation": "VL6WCNOpcNFzc0EBDvPf",
+   "seconds": 0.8,
+   "max_len": 0.7,
+   "rms_db": -17.91,
+   "peak_db": -1.0
+  },
+  "magic/splinter_impact1": {
+   "prompt": "Crystal shard shattering, sharp glassy crack",
+   "generation": "VySw2k5glljXkpDxjZdo",
+   "seconds": 0.6,
+   "max_len": 0.58,
+   "rms_db": -19.57,
+   "peak_db": -1.0
+  },
+  "magic/splinter_impact2": {
+   "prompt": "Crystal shard shattering, sharp glassy crack",
+   "generation": "zzwYZgvqeN1mvp6zhpeP",
+   "seconds": 0.6,
+   "max_len": 0.59,
+   "rms_db": -18.21,
+   "peak_db": -1.0
+  },
+  "magic/splinter_impact3": {
+   "prompt": "Crystal shard shattering, sharp glassy crack",
+   "generation": "si8skTJBn009C8gd8igD",
+   "seconds": 0.6,
+   "max_len": 0.57,
+   "rms_db": -16.85,
+   "peak_db": -1.0
+  },
+  "ambience/anvil_work1": {
+   "prompt": "Blacksmith hammering on an anvil, several ringing strikes",
+   "generation": "6hSrTbG2n6YqEZGxKWaX",
+   "seconds": 4.4,
+   "max_len": 4.26,
+   "rms_db": -22.64,
+   "peak_db": -1.0
+  },
+  "ambience/anvil_work2": {
+   "prompt": "Blacksmith hammering on an anvil, several ringing strikes",
+   "generation": "lKQg3YHP7pcakEIGZt63",
+   "seconds": 4.4,
+   "max_len": 4.87,
+   "rms_db": -23.49,
+   "peak_db": -1.0
+  },
+  "ambience/anvil_work3": {
+   "prompt": "Blacksmith hammering on an anvil, several ringing strikes",
+   "generation": "pfc62Pmi2OODgCE3ZveC",
+   "seconds": 4.4,
+   "max_len": 4.79,
+   "rms_db": -22.23,
+   "peak_db": -1.0
+  },
+  "ambience/anvil_work4": {
+   "prompt": "Blacksmith hammering on an anvil, several ringing strikes",
+   "generation": "Xc2bOuYNkMgpmN5GX2lQ",
+   "seconds": 4.4,
+   "max_len": 3.37,
+   "rms_db": -23.88,
+   "peak_db": -1.0
+  },
+  "ambience/coins1": {
+   "prompt": "Coins clinking on a market counter",
+   "generation": "RvJHzwCtJV4SkTX97EpY",
+   "seconds": 2.2,
+   "max_len": 2.32,
+   "rms_db": -25.68,
+   "peak_db": -1.0
+  },
+  "ambience/coins2": {
+   "prompt": "Coins clinking on a market counter",
+   "generation": "tVd5JWyaI6bnLi0atsQS",
+   "seconds": 2.2,
+   "max_len": 1.53,
+   "rms_db": -24.88,
+   "peak_db": -1.0
+  },
+  "ambience/coins3": {
+   "prompt": "Coins clinking on a market counter",
+   "generation": "tfciiafuTCXxJNiLb74P",
+   "seconds": 2.2,
+   "max_len": 2.25,
+   "rms_db": -26.37,
+   "peak_db": -1.0
+  },
+  "ambience/splash1": {
+   "prompt": "Wave slapping against a stone harbour wall",
+   "generation": "HHaukxJxQ81wauR86Sq6",
+   "seconds": 2.7,
+   "max_len": 2.65,
+   "rms_db": -24.32,
+   "peak_db": -1.0
+  },
+  "ambience/splash2": {
+   "prompt": "Wave slapping against a stone harbour wall",
+   "generation": "NuAkznP2o2hmPqvyciH0",
+   "seconds": 2.7,
+   "max_len": 2.39,
+   "rms_db": -25.03,
+   "peak_db": -1.0
+  },
+  "ambience/splash3": {
+   "prompt": "Wave slapping against a stone harbour wall",
+   "generation": "78elSJEOwsH1ZffRaxuP",
+   "seconds": 2.7,
+   "max_len": 2.88,
+   "rms_db": -25.43,
+   "peak_db": -1.0
+  },
+  "ambience/gull1": {
+   "prompt": "Seagull crying over a harbour",
+   "generation": "BThfu0bNHIwNmrQLOfX0",
+   "seconds": 4.1,
+   "max_len": 2.49,
+   "rms_db": -14.86,
+   "peak_db": -1.0
+  },
+  "ambience/gull2": {
+   "prompt": "Seagull crying over a harbour",
+   "generation": "jURAqTze7I6nsi0n0rAQ",
+   "seconds": 4.1,
+   "max_len": 4.15,
+   "rms_db": -15.26,
+   "peak_db": -1.0
+  },
+  "ambience/gull3": {
+   "prompt": "Seagull crying over a harbour",
+   "generation": "e0lERSGQvhk3JUk3Oota",
+   "seconds": 4.1,
+   "max_len": 3.3,
+   "rms_db": -17.58,
+   "peak_db": -1.0
+  },
+  "ambience/gull4": {
+   "prompt": "Seagull crying over a harbour",
+   "generation": "aJkgPb3etyMP7BBXNyia",
+   "seconds": 4.1,
+   "max_len": 2.85,
+   "rms_db": -16.47,
+   "peak_db": -1.0
+  },
+  "ambience/gull5": {
+   "prompt": "Seagull crying over a harbour",
+   "generation": "4Z13JUMlZkJK6KEZnfov",
+   "seconds": 4.1,
+   "max_len": 4.2,
+   "rms_db": -17.35,
+   "peak_db": -1.0
+  },
+  "ambience/gull6": {
+   "prompt": "Seagull crying over a harbour",
+   "generation": "XhGPJWI49f8YSJSXJngW",
+   "seconds": 4.1,
+   "max_len": 4.5,
+   "rms_db": -16.8,
+   "peak_db": -1.0
+  },
+  "ambience/creak1": {
+   "prompt": "Wooden moorings creaking in a harbour",
+   "generation": "koK4qpO4TYKbW7rsMjyf",
+   "seconds": 4.1,
+   "max_len": 3.85,
+   "rms_db": -26.82,
+   "peak_db": -1.0
+  },
+  "ambience/creak2": {
+   "prompt": "Wooden moorings creaking in a harbour",
+   "generation": "SdRRv7mWohLG23gWIq81",
+   "seconds": 4.1,
+   "max_len": 4.5,
+   "rms_db": -26.98,
+   "peak_db": -1.0
+  },
+  "ambience/creak3": {
+   "prompt": "Wooden moorings creaking in a harbour",
+   "generation": "6jIh8WHYp1BF8ZpVmsmx",
+   "seconds": 4.1,
+   "max_len": 4.5,
+   "rms_db": -23.91,
+   "peak_db": -1.0
+  },
+  "ambience/gust1": {
+   "prompt": "Wind gusting through city streets",
+   "generation": "5KONn3inKy3gKcKPJ2RG",
+   "seconds": 5.4,
+   "max_len": 4.2,
+   "rms_db": -18.83,
+   "peak_db": -1.0
+  },
+  "ambience/gust2": {
+   "prompt": "Wind gusting through city streets",
+   "generation": "QZydNXmn7z1sbdmwGG4B",
+   "seconds": 5.4,
+   "max_len": 5.1,
+   "rms_db": -21.15,
+   "peak_db": -1.0
+  },
+  "ambience/gust3": {
+   "prompt": "Wind gusting through city streets",
+   "generation": "bvlA6W2RaEMJirjyt83u",
+   "seconds": 5.4,
+   "max_len": 6.0,
+   "rms_db": -20.62,
+   "peak_db": -1.0
+  },
+  "ship/luff_1": {
+   "prompt": "Sail luffing, canvas flapping",
+   "generation": "QYokxU5Coar7xklwtmAT",
+   "seconds": 1.4,
+   "max_len": 1.27,
+   "rms_db": -20.41,
+   "peak_db": -1.0
+  },
+  "ship/luff_2": {
+   "prompt": "Sail luffing, canvas flapping",
+   "generation": "tfifmkHtbuYyImzY6eRZ",
+   "seconds": 1.4,
+   "max_len": 1.42,
+   "rms_db": -20.96,
+   "peak_db": -1.0
+  },
+  "ship/luff_3": {
+   "prompt": "Sail luffing, canvas flapping",
+   "generation": "c7i2OVpozHIrlAip034P",
+   "seconds": 1.4,
+   "max_len": 1.27,
+   "rms_db": -20.02,
+   "peak_db": -1.0
+  },
+  "ship/luff_4": {
+   "prompt": "Sail luffing, canvas flapping",
+   "generation": "MCZ7CgYnKjVR1TWfsbdm",
+   "seconds": 1.4,
+   "max_len": 1.05,
+   "rms_db": -20.75,
+   "peak_db": -1.0
+  },
+  "streets/ladle1": {
+   "prompt": "Soup ladled into a bowl",
+   "generation": "362mHTYnIK5jURijjdrx",
+   "seconds": 1.7,
+   "max_len": 1.42,
+   "rms_db": -20.57,
+   "peak_db": -1.0
+  },
+  "streets/ladle2": {
+   "prompt": "Soup ladled into a bowl",
+   "generation": "yz5cMnLbqm8fOgwCFq7p",
+   "seconds": 1.7,
+   "max_len": 1.67,
+   "rms_db": -21.14,
+   "peak_db": -1.0
+  },
+  "streets/ladle3": {
+   "prompt": "Soup ladled into a bowl",
+   "generation": "qbonm0QfBvDJv790Hunl",
+   "seconds": 1.7,
+   "max_len": 1.71,
+   "rms_db": -21.02,
+   "peak_db": -1.0
+  },
+  "streets/ladle4": {
+   "prompt": "Soup ladled into a bowl",
+   "generation": "Gmbj7YSLGbe10iOZTB6K",
+   "seconds": 1.7,
+   "max_len": 1.54,
+   "rms_db": -21.15,
+   "peak_db": -1.0
+  },
+  "streets/bowl1": {
+   "prompt": "Wooden spoon clacking in a wooden bowl",
+   "generation": "FkE4mniGFw2g4LrVNqql",
+   "seconds": 1.0,
+   "max_len": 0.75,
+   "rms_db": -22.24,
+   "peak_db": -1.0
+  },
+  "streets/bowl2": {
+   "prompt": "Wooden spoon clacking in a wooden bowl",
+   "generation": "WcWaDUPMXbafkYfjUzCy",
+   "seconds": 1.0,
+   "max_len": 0.95,
+   "rms_db": -23.5,
+   "peak_db": -1.0
+  },
+  "streets/bowl3": {
+   "prompt": "Wooden spoon clacking in a wooden bowl",
+   "generation": "OLHzFhPWlqo0nwC27Nbk",
+   "seconds": 1.0,
+   "max_len": 0.7,
+   "rms_db": -22.33,
+   "peak_db": -1.0
+  },
+  "streets/bowl4": {
+   "prompt": "Wooden spoon clacking in a wooden bowl",
+   "generation": "oxGgc30q1yDsRTSooo9d",
+   "seconds": 1.0,
+   "max_len": 0.69,
+   "rms_db": -22.7,
+   "peak_db": -1.0
+  },
+  "streets/pat1": {
+   "prompt": "Hand patting someone on the back",
+   "generation": "yKnbWQbEnBPtmgMHLPHB",
+   "seconds": 0.7,
+   "max_len": 0.65,
+   "rms_db": -15.72,
+   "peak_db": -1.0
+  },
+  "streets/pat2": {
+   "prompt": "Hand patting someone on the back",
+   "generation": "wCjoUuOsG4biQ0dgnNiV",
+   "seconds": 0.7,
+   "max_len": 0.65,
+   "rms_db": -15.69,
+   "peak_db": -1.0
+  },
+  "streets/pat3": {
+   "prompt": "Hand patting someone on the back",
+   "generation": "reYb3OtMquuoezbmRGa1",
+   "seconds": 0.7,
+   "max_len": 0.68,
+   "rms_db": -16.24,
+   "peak_db": -1.0
+  },
+  "streets/pat4": {
+   "prompt": "Hand patting someone on the back",
+   "generation": "udBQkTbbIZEZpl6WOiBK",
+   "seconds": 0.7,
+   "max_len": 0.66,
+   "rms_db": -16.53,
+   "peak_db": -1.0
+  },
+  "streets/bundle1": {
+   "prompt": "Bundle set down on a wooden cart",
+   "generation": "hukcpQ1viuvazv5hx6VB",
+   "seconds": 1.1,
+   "max_len": 0.78,
+   "rms_db": -19.39,
+   "peak_db": -1.0
+  },
+  "streets/bundle2": {
+   "prompt": "Bundle set down on a wooden cart",
+   "generation": "lpETYmKEKfLahv13JRNv",
+   "seconds": 1.1,
+   "max_len": 0.8,
+   "rms_db": -18.63,
+   "peak_db": -1.0
+  },
+  "streets/bundle3": {
+   "prompt": "Bundle set down on a wooden cart",
+   "generation": "AuXHKjYvte2e4osuxyX2",
+   "seconds": 1.1,
+   "max_len": 0.88,
+   "rms_db": -19.71,
+   "peak_db": -1.0
+  },
+  "streets/bundle4": {
+   "prompt": "Bundle set down on a wooden cart",
+   "generation": "6bFR6218qj1ldEX2FEv3",
+   "seconds": 1.1,
+   "max_len": 1.03,
+   "rms_db": -18.68,
+   "peak_db": -1.0
+  },
+  "streets/to_let1": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "zABDMqtujuGy0zGS6Gnx",
+   "seconds": 1.2,
+   "max_len": 1.01,
+   "rms_db": -25.64,
+   "peak_db": -1.0
+  },
+  "streets/to_let2": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "OyMJUu1Ekm1z2Q42OEtp",
+   "seconds": 1.2,
+   "max_len": 1.07,
+   "rms_db": -25.27,
+   "peak_db": -1.0
+  },
+  "streets/to_let3": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "Lgd2qPCv68U4a2f4fc8p",
+   "seconds": 1.2,
+   "max_len": 0.92,
+   "rms_db": -26.21,
+   "peak_db": -1.0
+  },
+  "streets/to_let4": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "xx4wzc1Kj1J3nlrrLLdE",
+   "seconds": 1.2,
+   "max_len": 1.16,
+   "rms_db": -27.79,
+   "peak_db": -1.0
+  },
+  "streets/to_let5": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "5UgMefLjfn9tdeW0JYcr",
+   "seconds": 1.2,
+   "max_len": 0.92,
+   "rms_db": -25.84,
+   "peak_db": -1.0
+  },
+  "streets/to_let6": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "vKxaanUn5XcZoUkyMfEF",
+   "seconds": 1.2,
+   "max_len": 1.08,
+   "rms_db": -25.95,
+   "peak_db": -1.0
+  },
+  "streets/to_let7": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "L0Weh1uPpNucF1ZAaEVy",
+   "seconds": 1.2,
+   "max_len": 1.08,
+   "rms_db": -25.86,
+   "peak_db": -1.0
+  },
+  "streets/to_let8": {
+   "prompt": "Wooden sign creaking on its hooks",
+   "generation": "44kIUgZkND7kvOCrA6ba",
+   "seconds": 1.2,
+   "max_len": 0.86,
+   "rms_db": -24.25,
+   "peak_db": -1.0
+  },
+  "village/door_bolt1": {
+   "prompt": "Iron door bolt shooting home",
+   "generation": "PCBqh9wmcft5DMdKTs5p",
+   "seconds": 0.9,
+   "max_len": 0.72,
+   "rms_db": -19.96,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "village/door_bolt2": {
+   "prompt": "Iron door bolt shooting home",
+   "generation": "JNdTDPdTGNcNfIkVubG4",
+   "seconds": 0.9,
+   "max_len": 0.68,
+   "rms_db": -19.48,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "village/door_bolt3": {
+   "prompt": "Iron door bolt shooting home",
+   "generation": "G2Z439hRDn4wns2i4O3F",
+   "seconds": 0.9,
+   "max_len": 0.8,
+   "rms_db": -21.68,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "village/door_bolt4": {
+   "prompt": "Iron door bolt shooting home",
+   "generation": "ciQZ1OiJyqyNAQUs7k6g",
+   "seconds": 0.9,
+   "max_len": 0.76,
+   "rms_db": -21.38,
+   "peak_db": -1.0,
+   "one_hit": true
+  },
+  "village/baby1": {
+   "prompt": "Baby cooing",
+   "generation": "buBarPgcbJhTTOA1YwpH",
+   "seconds": 1.8,
+   "max_len": 1.27,
+   "rms_db": -26.75,
+   "peak_db": -1.0
+  },
+  "village/baby2": {
+   "prompt": "Baby cooing",
+   "generation": "VbT7zeo95wNWzxVdEFQa",
+   "seconds": 1.8,
+   "max_len": 1.65,
+   "rms_db": -26.63,
+   "peak_db": -1.0
+  },
+  "village/baby3": {
+   "prompt": "Baby cooing",
+   "generation": "PpT95ZimqtP4aYDBqsHr",
+   "seconds": 1.8,
+   "max_len": 1.12,
+   "rms_db": -25.16,
+   "peak_db": -1.0
+  },
+  "village/baby4": {
+   "prompt": "Baby cooing",
+   "generation": "AbSUAs8iTiwzLCY4aAnd",
+   "seconds": 1.8,
+   "max_len": 1.88,
+   "rms_db": -26.69,
+   "peak_db": -1.0
+  },
+  "village/rooster1": {
+   "prompt": "Rooster crowing",
+   "generation": "7lOR1cEN6AIAiUIK4ElM",
+   "seconds": 3.1,
+   "max_len": 2.85,
+   "rms_db": -19.04,
+   "peak_db": -1.0
+  },
+  "village/rooster2": {
+   "prompt": "Rooster crowing",
+   "generation": "P42QO0jv7kbwDp4zJtJw",
+   "seconds": 3.1,
+   "max_len": 3.3,
+   "rms_db": -17.95,
+   "peak_db": -1.0
+  },
+  "village/rooster3": {
+   "prompt": "Rooster crowing",
+   "generation": "Oi65e7fYegOUuJLTJ5r4",
+   "seconds": 3.1,
+   "max_len": 2.4,
+   "rms_db": -19.48,
+   "peak_db": -1.0
+  },
+  "village/rooster4": {
+   "prompt": "Rooster crowing",
+   "generation": "5ZidDP4wnv3UrZovzRNc",
+   "seconds": 3.1,
+   "max_len": 3.07,
+   "rms_db": -19.77,
+   "peak_db": -1.0
   }
  }
 }
