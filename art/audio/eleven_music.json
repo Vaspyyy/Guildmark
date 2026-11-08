@@ -8,6 +8,130 @@
    "kind": "theme",
    "lufs": -17.0
   },
+  "music/region/wildwood": {
+   "prompt": "Mysterious storybook orchestral piece in C dorian at a steady walking 76 BPM, like an old fairy tale being told: pizzicato cellos and basses walk under a bassoon melody, then oboe and clarinet take the tune while a flute chirps like a bird; midway the walking stops for a slow, hushed horn chorale under pale string harmonics, then the violins sing the tune at a warm climax before the bassoon returns alone and it ends quietly on a held minor chord. Instrumental, no vocals, no drums.",
+   "generation": "8WMTovagaSEjdoxH4O6I",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/marsh": {
+   "prompt": "Dark, eerie ambient orchestral piece for a misty swamp, slow and murky at about 56 BPM in D minor with a phrygian flat second: a low contrabass drone and a bowed-glass shimmer, a lonely bass clarinet motif that keeps sinking lower with a clarinet answering above, and sparse harp, pizzicato and celesta notes dripping at irregular times; the strings swell to one brooding climax, then it sinks back to the drone and fades to silence. Instrumental, no vocals, no drums.",
+   "generation": "Xt3jja4PEFgbvNQ3Z0u0",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/ashen": {
+   "prompt": "Solemn, mournful orchestral lament in F minor, a slow, stately sarabande in 3/4 at about 58 BPM over a descending chromatic ground bass: a distant horn call opens, an english horn sings the grieving melody, the cellos take it lower, and the violins rise in octaves over a soft brass chorale to a heavy, aching climax; then the english horn returns and the horn call closes on a final, fading F minor chord. Instrumental, no vocals, no percussion.",
+   "generation": "Rrj9lgjtvrHkTv1z3rvQ",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/frozen": {
+   "prompt": "Cold, crystalline orchestral piece, still and slow at about 66 BPM in E minor: celesta and harp fall like snowflakes over high, glassy string harmonics while a breathy low flute sings the theme; the violins take it higher over distant horns, the cellos begin a long climb, and it breaks into a radiant E major climax, warm and bright, then the cold returns and the flute sings the theme once more, low, ending in a soft fade to silence. Instrumental, no vocals, no drums.",
+   "generation": "IVfz1S41HmDMMO84iFcL",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/crags": {
+   "prompt": "Bold, adventurous orchestral mountain theme in A dorian with an uneven, striding 5/4 rhythm at about 72 BPM: a lone horn call echoed by a distant horn, cellos and basses striding upward, high strings rising and falling like gusts of wind; drums and brass grow as the climb builds to a heroic climax with horns, trombones and violins together resolving to A major, then a single horn calls once more over an open fifth and it fades to silence. Instrumental, no vocals.",
+   "generation": "9b2RnYF06RzHGsxhi56q",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/dunes": {
+   "prompt": "Desert caravan theme in the hijaz scale on E at a slow, swaying tempo: a breathy flute calls over a low drone, then a hand drum sets a slow, loping caravan rhythm while a hammered dulcimer shimmers and an oboe sings an ornamented melody; english horn and violas take it low, the violins rise over a falling cadence to a warm, sweeping climax with horns holding an open fifth, then the drum fades away and the flute calls once more before a final sustained E major chord. Instrumental, no vocals.",
+   "generation": "3uugQL8jsne8bBfpBW3v",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/steppe": {
+   "prompt": "Wide open-plains orchestral folk theme in G mixolydian at a cantering 88 BPM: a cello sings a long-breathed pentatonic melody like a horsehead fiddle over a drone, a plucked two-string lute strums running fifths and the low strings canter beneath like galloping hooves; flute and fiddle lift the tune higher, horns open a broad strain, and the violins and horns sing it at a soaring climax before the gallop fades into the distance and the cello sings the opening once more to a quiet close. Instrumental, no vocals.",
+   "generation": "NNiqTBV1OwWtVPRfyVqb",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/jungle": {
+   "prompt": "Lush, lively jungle adventure theme in B dorian at about 96 BPM: a marimba ostinato in a 3+3+2 pattern with congas and shaker, a dripping kalimba, quick piccolo bird calls, and a pan flute singing the main tune, then climbing higher; a warm cello melody follows, the bass climbs into a full climax with violins, horns and drums at full cry, then the percussion drops away and the pan flute's first phrase and soft piccolo calls end it quietly. Instrumental, no vocals.",
+   "generation": "xSofxZNTntUEXrdbhAuj",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/mushroom": {
+   "prompt": "Whimsical, dreamlike fantasy waltz in F lydian at about 100 BPM in 3/4: a music box plays a curious, gently strange melody over bassoon staccato and pizzicato oom-pah-pah, celesta and glockenspiel twinkle, and a clarinet takes the tune low; the middle turns dreamy with harp and soft airy pads, then the tune returns grand in the violins and horns, before the music box plays its opening once more and slowly winds down to silence. Instrumental, no vocals.",
+   "generation": "7tsWSEddx5W1E0Nngrxo",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/crystal": {
+   "prompt": "Hushed, shimmering ambient orchestral piece for vast underground crystal caverns, slow at about 54 BPM in the lydian mode: a vibraphone plays a glinting rising motif over a deep low drone, celesta, glockenspiel and harp sparkle at random like light catching crystal, the violins carry the motif into new keys, and it swells to a luminous peak with soft, ethereal pads before returning to the vibraphone and ending softly, suspended and unresolved. Instrumental, no vocals, no drums.",
+   "generation": "jjtZzSL8zjXDSqxacoCU",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/region/sea": {
+   "prompt": "Broad, rolling orchestral sea-song theme in E-flat major in a slow, rocking 6/8 like an ocean swell: cellos roll up and down beneath a noble horn melody with a mixolydian flat seventh, a clarinet adds a gentle counter-line, the violins answer in a darker minor and climb in wave-like surges to a full-orchestra climax with the tune soaring in violins and horns, then the swell carries it out to a last, long E-flat major chord that fades away. Instrumental, no vocals.",
+   "generation": "ul27G4yAig1onqnj4BQ1",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "music/menu": {
+   "prompt": "Epic yet tender high-fantasy main title theme in D major, a slow 3/4 at about 68 BPM, hopeful and bittersweet like setting out on a long journey: it opens with harp arpeggios over a low drone, soft strings and a distant horn, then a solo cello sings the heartfelt theme, strings in octaves take it with soft choir-like pads, and it lifts into a broad, majestic statement with horns, violins, trombones and gentle timpani; the coda brings flute and cello over a nylon guitar, slowing into a long final D major chord that decays to silence. Instrumental, no vocals.",
+   "generation": "bwmjHyffvnDulwsBUV8Z",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -14.4
+  },
+  "festival/fanfare": {
+   "prompt": "Short, jubilant festival prize-giving fanfare: bright trumpets and crisp snare and timpani, a rising celebratory call that lands on a big held major chord and rings out. Orchestral, instrumental.",
+   "generation": "wUx5ehZckhJaZutlheTE",
+   "seconds": 8,
+   "kind": "sting",
+   "lufs": -16.1,
+   "max_len": 9.9
+  },
+  "season/sting_spring": {
+   "prompt": "Short, light spring arrival sting: a harp runs up under a bright, chirping flute call with soft strings, landing on a fresh, sustained major chord that rings out. Orchestral, instrumental.",
+   "generation": "XHylpEspS0cvmYzANTza",
+   "seconds": 7,
+   "kind": "sting",
+   "lufs": -17.1,
+   "max_len": 10.4
+  },
+  "season/sting_summer": {
+   "prompt": "Short, warm summer arrival sting: bright trumpets over a timpani roll, swelling into a radiant major chord held and ringing out. Orchestral, instrumental.",
+   "generation": "Im4Gmn7PdPwo73nsSid5",
+   "seconds": 7,
+   "kind": "sting",
+   "lufs": -17.1,
+   "max_len": 10.4
+  },
+  "season/sting_autumn": {
+   "prompt": "Short, mellow autumn sting: a warm french horn melody over a strummed acoustic guitar and low strings, closing on a gentle, golden held chord. Orchestral, instrumental.",
+   "generation": "LYpGqbospt8NhThbrkwp",
+   "seconds": 7,
+   "kind": "sting",
+   "lufs": -17.1,
+   "max_len": 10.4
+  },
+  "season/sting_winter": {
+   "prompt": "Short, wintry sting: celesta and soft bells over a hushed, airy choir-like pad, a cold, glittering chord that fades out. Orchestral, instrumental.",
+   "generation": "lKQioXv46N3MHsKkv8yO",
+   "seconds": 7,
+   "kind": "sting",
+   "lufs": -17.1,
+   "max_len": 10.4
+  },
   "ui/boss_appear": {
    "prompt": "A sudden, ominous boss-encounter sting: a booming taiko and timpani hit with a dark low brass blast and a sharp cymbal swell, menacing and tense. Orchestral, instrumental.",
    "generation": "E33SWxu29wfbwplkdaN4",
@@ -16,6 +140,23 @@
    "lufs": -9.7,
    "max_len": 3.9
   },
+  "ui/foe_vanquished": {
+   "prompt": "A short victory sting after defeating a mighty foe: a rising string and brass swell that resolves to a noble, triumphant major chord ringing out, solemn and relieved. Orchestral, instrumental.",
+   "generation": "AHqdChB31JTWgJBYD7d4",
+   "seconds": 5,
+   "kind": "sting",
+   "lufs": -10.2,
+   "max_len": 6.2
+  },
+  "ui/discover1": {
+   "prompt": "A short, gentle discovery sting for finding a new place: a soft drum tap and three bright bells climbing over a warm held chord, full of quiet wonder. Instrumental.",
+   "generation": "5TfkB5rw3TsDSBZPWDJl",
+   "seconds": 4,
+   "kind": "sting",
+   "lufs": -18.6,
+   "max_len": 4.4,
+   "channels": 1
+  },
   "island/discover": {
    "prompt": "A short sting for discovering a new island: a harp rolls up a bright A major arpeggio, then a low wooden flute rises and settles over a soft open chord, calm and full of wonder. Instrumental.",
    "generation": "oQCbCZ26PrjQAZQhdjVb",
@@ -23,6 +164,24 @@
    "kind": "sting",
    "lufs": -17.5,
    "max_len": 9.1
+  },
+  "trade/hunt_win1": {
+   "prompt": "A short rising fanfare on two natural trumpets a third apart: three quick climbing notes and a long, swelling held note, triumphant. Instrumental.",
+   "generation": "NGazhwuPVlcR2NpRCTCP",
+   "seconds": 3,
+   "kind": "sting",
+   "lufs": -14.1,
+   "max_len": 3.4,
+   "channels": 1
+  },
+  "trade/hunt_win2": {
+   "prompt": "A short rising fanfare on two natural trumpets a third apart: three quick climbing notes and a long, swelling held note, triumphant. Instrumental.",
+   "generation": "I4KWd0shc3fi9CJ3sIlP",
+   "seconds": 3,
+   "kind": "sting",
+   "lufs": -14.3,
+   "max_len": 3.4,
+   "channels": 1
   }
  }
 }

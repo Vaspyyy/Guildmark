@@ -73,7 +73,7 @@ def process(x, spec, ceiling=CEILING):
     elif tail_loud:
         fout = min(0.8, 0.2 * x.shape[1] / SR) if sting else 5.0
     else:
-        fout = 0.3 if sting else 1.0
+        fout = 0.3 if sting else 2.5
     x = ramp(x, 0.005 if sting else 0.05, fout)
     x = master(x, spec["lufs"], ceiling)
     if spec.get("channels", 2) == 1:
