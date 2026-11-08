@@ -7,8 +7,9 @@ characters (Wren, Tobin, Ilsa, Pip and Maren) given a lighter touch, the three f
 Kokoro voices of their own, and the renegade Silvan Marrow made cold and a little uncanny. The city ambience
 (`ambience/`) is synthesised the same way, its criers and night watch built from Kokoro takes. Since 2026-11-07 most of
 it is ElevenLabs recordings instead (named characters and bosses, nearly every sound effect, the capitals' and
-villages' background beds); the scripts that make them are named below. The synthesising scripts leave those files
-alone: `sfxkit.write_ogg` skips any file listed in `eleven_sfx.json` or `eleven_ambience.json` unless
+villages' background beds, and since 2026-11-08 the land themes, the title theme and the musical stings); the scripts
+that make them are named below. The synthesising scripts leave those files alone: `sfxkit.write_ogg` skips any file
+listed in `eleven_sfx.json`, `eleven_ambience.json` or `eleven_music.json` unless
 `GUILDMARK_SYNTH_ALL=1` is set, so re-running one rebuilds only what is still synthesised.
 
 - `sfxkit.py`: the shared DSP toolkit (noise, filters, modal metal, creature voice source, room
@@ -16,8 +17,8 @@ alone: `sfxkit.write_ogg` skips any file listed in `eleven_sfx.json` or `eleven_
 - `make_sfx.py`: the 116 mono sound effects (`combat/`, `hollow_soldier/`, `fallen_warden/`, `hill_troll/`, `dusk_rider/`,
   `wardfire/`, `flask/`, `marks/`, `dungeon/` and the menu sounds in `ui/`). Each sound is one `@recipe(...)`
   function that sets its variant count, length cap and fade-out. Since 2026-11-07 the game plays ElevenLabs
-  recordings for nearly all of them (`make_eleven_sfx.py`); this script now only rebuilds `combat/lock_on`, the
-  menu's hover and text ticks and `ui/discover`.
+  recordings for nearly all of them (`make_eleven_sfx.py`); this script now only rebuilds `combat/lock_on` and the
+  menu's hover and text ticks (`ui/discover` is ElevenLabs music, `make_eleven_music.py`).
 - `make_eleven_sfx.py`: the sound effects recorded with ElevenLabs sound effects, one take per file: the creatures
   and combat (`dragon/`, `hill_troll/`, `dusk_rider/`, `fallen_warden/`, `hollow_soldier/`, `combat/` but `lock_on`)
   and nearly everything else that was synthesised (caravans, the kitchen, trade, works, islands, ships, sea monsters,
@@ -34,10 +35,12 @@ alone: `sfxkit.write_ogg` skips any file listed in `eleven_sfx.json` or `eleven_
 - `make_music.py`: the four boss tracks (`music/`) and the two stingers (`ui/`). Halvard's two tracks and
   the stingers are built on his leitmotif; the field boss theme is a piece of its own in E Phrygian, and the
   Dusk Rider's is a 6/8 gallop in D minor on a horn call of its own. Each piece is a `compose_*` function, and
-  the stem balance lives in `PHASE1_MIX`, `PHASE2_MIX`, `FIELD_MIX`, `RIDER_MIX` and `STINGER_MIX`.
+  the stem balance lives in `PHASE1_MIX`, `PHASE2_MIX`, `FIELD_MIX`, `RIDER_MIX` and `STINGER_MIX`. The two
+  stingers are ElevenLabs recordings since 2026-11-08 (`make_eleven_music.py`).
 - `make_menu_music.py`: the title-screen theme, "Where the Road Begins" (`music/menu.ogg`), Guildmark's own
   tune in D major built on `make_music.py`'s parts, rendering and mixer. It sets its loudness by measurement,
-  about 4 LU under the boss tracks.
+  about 4 LU under the boss tracks. The game plays an ElevenLabs recording of it since 2026-11-08
+  (`make_eleven_music.py`).
 - `make_region_music.py` and `make_land_music.py`: the regions' exploration themes (`music/region/`), one
   per kind of land, each a standalone piece with a soft opening and a real ending (the game plays it once,
   then waits minutes). `make_region_music.py` has the wild and far lands': the marsh ("Murk and Reed", D
@@ -49,7 +52,17 @@ alone: `sfxkit.write_ogg` skips any file listed in `eleven_sfx.json` or `eleven_
   C dorian on bassoon and pizzicato), the dunes ("Sand and Mirage", E hijaz on a slow caravan drum), the
   steppe ("Grass and Sky", G mixolydian at a canter), the jungle ("Vine and Ruin", B dorian on marimba and
   pan flute) and the mushroom isles ("Spore and Lantern", a music-box waltz in F lydian). Both master to
-  -17 LUFS with true peaks under -1 dBTP. The caverns and the deep dark keep the game's own music.
+  -17 LUFS with true peaks under -1 dBTP. The caverns and the deep dark keep the game's own music. Since 2026-11-08
+  the game plays ElevenLabs recordings of all twelve (`make_eleven_music.py`), asked for from these notes.
+- `make_eleven_music.py`: the music recorded with ElevenLabs Music (`eleven_music_v2_5`, instrumental, one take per
+  file): the twelve land themes and the title theme (about two minutes each, each with a soft opening and a real
+  ending) and the musical stings (`ui/boss_appear`, `ui/foe_vanquished`, `ui/discover`, the four season stings, the
+  festival fanfare, the island found and the two road-hunt fanfares). `eleven_music.json` holds each file's prompt,
+  generation, the length asked for, its loudness (`lufs`, the integrated loudness of the synthesised file it
+  replaced: -17 for the land themes, -14.4 for the title), a sting's length cap (`max_len`) and `channels: 1` for the
+  stings played at a place in the world. Each take is trimmed of silence, faded (a longer fade where it stops while
+  still sounding) and mastered to that loudness with true peaks under -1 dBTP. The boss tracks, the isles theme and
+  the festival band stay synthesised.
 - `make_dragon_audio.py` and `make_dragon_music.py`: the dragon, "the Unbowed": its 15 effects and their variants
   (`dragon/`: roars, growls, snores, hurt, death, wingbeats, footfalls, bite, swipe, slam, inhale, fire stream,
   fireball, fire burst, flyby), synthesised with `sfxkit.py` and levelled to the Hill Troll's and Dusk Rider's
@@ -273,6 +286,7 @@ python3 -B art/audio/make_region_music.py src/main/resources/assets/guildmark --
 python3 -B art/audio/make_land_music.py src/main/resources/assets/guildmark --work <tmp-dir> [--wav <dir>] [--only heartland,dunes]
 python3 -B art/audio/make_dragon_audio.py src/main/resources/assets/guildmark --work <tmp-dir> [--wav <dir>] [--only roar,growl,music]
 python3 -B art/audio/make_eleven_sfx.py src/main/resources/assets/guildmark <takes-dir> [--only dragon/,cook/simmer1] [--wav <dir>]
+python3 -B art/audio/make_eleven_music.py src/main/resources/assets/guildmark <takes-dir> [--only music/region/,ui/boss_appear]
 python3 -B art/audio/make_magic_audio.py src/main/resources/assets/guildmark [--wav <dir>] [--only arc_bolt_cast,flare] [--mp3 <file>]
 python3 -B art/audio/make_faction_audio.py src/main/resources/assets/guildmark [--wav <dir>] [--only ward_light,heist.alarm] [--mp3 <file>]
 python3 -B art/audio/make_ship_audio.py src/main/resources/assets/guildmark [--wav <dir>] [--only creak,wake] [--mp3 <file>] [--fragments <dir>]

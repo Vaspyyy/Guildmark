@@ -1,0 +1,28 @@
+{
+ "about": "Music recorded with ElevenLabs Music (eleven_music_v2_5, instrumental, one take each): the 12 land themes, the title theme and the musical stings. seconds: the length asked for. lufs: the integrated loudness of the synthesised file it replaces. max_len: a sting is cut there (with a fade). channels 1: folded to mono (played at a place in the world). Processed by make_eleven_music.py.",
+ "tracks": {
+  "music/region/heartland": {
+   "prompt": "Warm, hopeful pastoral orchestral folk theme at a relaxed walking tempo of about 80 BPM in D major: it opens softly with rippling harp and a solo wooden flute melody, an oboe joins in duet, the violins answer with a rising second tune, and it builds to a full, warm statement with strings, flute and horns, then settles back to flute and harp and closes on a quiet, sustained D major chord that fades to silence. Instrumental, no vocals, no drums.",
+   "generation": "J24FX8HOQtHaZrOFjxXY",
+   "seconds": 120,
+   "kind": "theme",
+   "lufs": -17.0
+  },
+  "ui/boss_appear": {
+   "prompt": "A sudden, ominous boss-encounter sting: a booming taiko and timpani hit with a dark low brass blast and a sharp cymbal swell, menacing and tense. Orchestral, instrumental.",
+   "generation": "E33SWxu29wfbwplkdaN4",
+   "seconds": 3,
+   "kind": "sting",
+   "lufs": -9.7,
+   "max_len": 3.9
+  },
+  "island/discover": {
+   "prompt": "A short sting for discovering a new island: a harp rolls up a bright A major arpeggio, then a low wooden flute rises and settles over a soft open chord, calm and full of wonder. Instrumental.",
+   "generation": "oQCbCZ26PrjQAZQhdjVb",
+   "seconds": 7,
+   "kind": "sting",
+   "lufs": -17.5,
+   "max_len": 9.1
+  }
+ }
+}

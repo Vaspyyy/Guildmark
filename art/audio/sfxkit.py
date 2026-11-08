@@ -634,13 +634,14 @@ _ELEVEN = None
 
 
 def eleven_kept(path):
-    """True for a game sound that is an ElevenLabs recording (listed in art/audio/eleven_sfx.json or
-    eleven_ambience.json): the synthesising scripts leave those files alone"""
+    """True for a game sound that is an ElevenLabs recording (listed in art/audio/eleven_sfx.json,
+    eleven_ambience.json or eleven_music.json): the synthesising scripts leave those files alone"""
     global _ELEVEN
     if _ELEVEN is None:
         here = os.path.dirname(os.path.abspath(__file__))
         _ELEVEN = set()
-        for name, field, folder in (("eleven_sfx.json", "sounds", ""), ("eleven_ambience.json", "files", "ambience/")):
+        for name, field, folder in (("eleven_sfx.json", "sounds", ""), ("eleven_ambience.json", "files", "ambience/"),
+                                    ("eleven_music.json", "tracks", "")):
             p = os.path.join(here, name)
             if os.path.exists(p):
                 _ELEVEN |= {k if "/" in k else folder + k for k in json.load(open(p, encoding="utf-8"))[field]}
