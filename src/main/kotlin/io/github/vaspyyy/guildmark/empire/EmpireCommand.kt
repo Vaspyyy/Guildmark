@@ -224,6 +224,44 @@ object EmpireCommand {
                                 ),
                         ),
                 )
+                .then(
+                    Commands.literal("war")
+                        .executes { openWarTable(it.source) }
+                        .then(Commands.literal("table").executes { openWarTable(it.source) })
+                        .then(
+                            Commands.literal("declare")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .executes { warDeclare(it.source, StringArgumentType.getString(it, "power")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("peace")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .executes { warPeace(it.source, StringArgumentType.getString(it, "power")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("raise")
+                                .then(
+                                    Commands.argument("regiment", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RegimentKind.entries.map { it.id }, b) }
+                                        .executes { warRaise(it.source, StringArgumentType.getString(it, "regiment")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("assault")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .executes { warAssault(it.source, StringArgumentType.getString(it, "power")) },
+                                ),
+                        )
+                        .then(Commands.literal("repair").executes { warRepair(it.source) }),
+                )
                 .then(Commands.literal("ledger").executes { openLedger(it.source) })
                 .then(Commands.literal("soil").executes { inspectSoil(it.source) })
                 .then(
@@ -859,6 +897,54 @@ object EmpireCommand {
         val doc = parsePower(source, powerId) ?: return 0
         val v = io.github.vaspyyy.guildmark.war.DiplomacySim.importSpecialty(source.level, source.playerOrException, doc)
         if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun openWarTable(source: CommandSourceStack): Int {
+        io.github.vaspyyy.guildmark.war.WarPayloads.openWarTable(source.playerOrException)
+        return 1
+    }
+
+    private fun warDeclare(source: CommandSourceStack, powerId: String): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.WarSim.declareWar(source.level, source.playerOrException, doc)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.RED) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun warPeace(source: CommandSourceStack, powerId: String): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.WarSim.offerPeace(source.level, source.playerOrException, doc)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GREEN) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun warRaise(source: CommandSourceStack, regId: String): Int {
+        val kind = io.github.vaspyyy.guildmark.war.RegimentKind.byId(regId)
+        if (kind == null) {
+            source.sendFailure(Component.translatable("message.guildmark.war.bad_regiment", regId))
+            return 0
+        }
+        val v = io.github.vaspyyy.guildmark.war.WarSim.raiseRegiment(source.level, source.playerOrException, kind)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun warAssault(source: CommandSourceStack, powerId: String): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.WarSim.materializeBattle(source.level, source.playerOrException, doc)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun warRepair(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val city = activeCity(player) ?: run {
+            source.sendFailure(Component.translatable("message.guildmark.empire.not_in_city"))
+            return 0
+        }
+        val v = io.github.vaspyyy.guildmark.war.WarSim.startRepair(source.level, city)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GREEN) }, false) else source.sendFailure(v.message)
         return if (v.ok) 1 else 0
     }
 }

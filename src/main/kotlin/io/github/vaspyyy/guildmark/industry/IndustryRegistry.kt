@@ -6,6 +6,8 @@ import io.github.vaspyyy.guildmark.aether.LeyTapBlock
 import io.github.vaspyyy.guildmark.aether.LeyTapBlockEntity
 import io.github.vaspyyy.guildmark.aether.WardPylonBlock
 import io.github.vaspyyy.guildmark.aether.WardPylonBlockEntity
+import io.github.vaspyyy.guildmark.war.WarHornItem
+import io.github.vaspyyy.guildmark.war.WarTableBlock
 import io.github.vaspyyy.guildmark.registry.ModCreativeTabs
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.BlockItem
@@ -77,6 +79,15 @@ object IndustryRegistry {
     )
     val RAIL_TERMINUS_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("rail_terminus", RAIL_TERMINUS)
 
+    val WAR_TABLE: DeferredBlock<WarTableBlock> = BLOCKS.registerBlock(
+        "war_table",
+        ::WarTableBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.WOOD).strength(3.0f, 6.0f).sound(SoundType.WOOD)
+        },
+    )
+    val WAR_TABLE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("war_table", WAR_TABLE)
+
     // ---- Era II Magitech Alloys & Spell-Core Items ----
 
     val TEMPERED_STEEL: DeferredItem<Item> = ITEMS.registerSimpleItem(
@@ -109,6 +120,11 @@ object IndustryRegistry {
         ::LeyCompassItem,
         UnaryOperator<Item.Properties> { it.stacksTo(1).rarity(Rarity.UNCOMMON) },
     )
+    val WAR_HORN: DeferredItem<WarHornItem> = ITEMS.registerItem(
+        "war_horn",
+        ::WarHornItem,
+        UnaryOperator<Item.Properties> { it.stacksTo(1).rarity(Rarity.RARE) },
+    )
 
     // ---- Block Entities ----
 
@@ -138,8 +154,10 @@ object IndustryRegistry {
             event.accept(WARD_PYLON_ITEM.get())
             event.accept(LEY_TAP_ITEM.get())
             event.accept(RAIL_TERMINUS_ITEM.get())
+            event.accept(WAR_TABLE_ITEM.get())
             event.accept(SPELL_CORE.get())
             event.accept(LEY_COMPASS.get())
+            event.accept(WAR_HORN.get())
             event.accept(TEMPERED_STEEL.get())
             event.accept(WARD_ALLOY.get())
             event.accept(STARFORGED_INGOT.get())

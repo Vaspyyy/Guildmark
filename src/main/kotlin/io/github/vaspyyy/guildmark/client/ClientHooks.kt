@@ -92,4 +92,12 @@ object ClientHooks {
         if (current != null) current.refresh(payload)
         else minecraft.gui.setScreen(io.github.vaspyyy.guildmark.client.empire.EmpireLedgerScreen(payload))
     }
+
+    /** Opens or refreshes the Imperial War Table screen (Slice 4). */
+    fun openWarTable(payload: io.github.vaspyyy.guildmark.war.OpenWarTablePayload) {
+        val minecraft = Minecraft.getInstance()
+        val current = minecraft.gui.screen() as? io.github.vaspyyy.guildmark.client.war.WarTableScreen
+        if (current != null) current.refresh(payload)
+        else minecraft.gui.setScreen(io.github.vaspyyy.guildmark.client.war.WarTableScreen(payload))
+    }
 }

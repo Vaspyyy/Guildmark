@@ -94,7 +94,8 @@ PREFIXES = {
         "item.guildmark.tempered_steel", "item.guildmark.ward_alloy", "item.guildmark.starforged_ingot",
         "item.guildmark.aether_shard", "item.guildmark.mutant_essence", "item.guildmark.spell_core",
         "block.guildmark.ley_tap", "block.guildmark.rail_terminus", "item.guildmark.ley_compass",
-        "war.guildmark.", "message.guildmark.war.",
+        "block.guildmark.war_table", "item.guildmark.war_horn",
+        "war.guildmark.", "message.guildmark.war.", "gui.guildmark.war.",
     ),
 }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "guildmark:block/war_table_top",
+    "side": "guildmark:block/war_table_side"
+  }
+}

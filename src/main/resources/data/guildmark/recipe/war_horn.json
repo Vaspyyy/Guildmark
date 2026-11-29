@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "W": "guildmark:ward_alloy",
+    "B": "minecraft:bone"
+  },
+  "pattern": [
+    " GB",
+    "WBG",
+    "B  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:war_horn"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "minecraft:map",
+    "S": "guildmark:tempered_steel",
+    "G": "minecraft:gold_ingot",
+    "#": "#minecraft:planks"
+  },
+  "pattern": [
+    "GMG",
+    "###",
+    "S#S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:war_table"
+  }
+}
