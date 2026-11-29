@@ -61,6 +61,7 @@ DESIGNS = (
     ("Trade", ("trade",)),
     ("Tales", ("tales", "tale")),
     ("Villages", ("villages", "village")),
+    ("Empire", ("empire",)),
     # The shared voice tables, written whole by the voice scripts (see the head of this file)
     ("Voices", ("talk", "townsfolk")),
 )

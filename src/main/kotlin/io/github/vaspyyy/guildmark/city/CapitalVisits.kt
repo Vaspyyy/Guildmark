@@ -58,9 +58,16 @@ object CapitalVisits {
             capital = Capitals.covering(level, pos)
         }
         visit.capital = capital
-        // Out among the farms is the country, not the town
+        // Out among the farms is the country, not the town; player-chartered cities also drive CityAmbience
         val town = capital?.takeIf { it.inTown(pos.x, pos.z) }
-        val now = Pair(town != null, town?.let { districtAt(it, pos) } ?: District.NONE)
+        val empireDistrict = if (town == null && io.github.vaspyyy.guildmark.empire.Empire.enabled()) {
+            io.github.vaspyyy.guildmark.empire.Empires.districtAt(level, pos)
+        } else null
+        val now = when {
+            town != null -> Pair(true, districtAt(town, pos))
+            empireDistrict != null -> Pair(true, empireDistrict)
+            else -> Pair(false, District.NONE)
+        }
         if (now == visit.told) return
         // In through the gates: whoever travels with the player has a word about the place
         if (now.first && visit.told?.first != true) Companions.onCapital(player)

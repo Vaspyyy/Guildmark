@@ -85,6 +85,10 @@ PREFIXES = {
         "guildmark.configuration.livingVillages", "guildmark.configuration.maxLiveVillages", "guildmark.configuration.maxVillageFolk",
         "talk.guildmark.choice.wares",
     ),
+    "empire": (
+        "empire.guildmark.", "message.guildmark.empire.", "news.guildmark.empire.",
+        "talk.detail.empire.", "talk.guildmark.choice.empire.",
+    ),
 }
 
 WILD = "\x00"  # a template in a string ("$it", "${...}"): any text

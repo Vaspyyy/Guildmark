@@ -407,5 +407,10 @@ object GuildmarkConfig {
         .comment("The most people one village can have. At the cap no children are born and no newcomers come.")
         .defineInRange("maxVillageFolk", 60, 8, 120)
 
+    // Living Empire spine (docs/empire-vision.md)
+    val EMPIRES: ModConfigSpec.BooleanValue = BUILDER
+        .comment("The Living Empire spine: earnable Settlement and City Charters, hand-built plot surveying, civic laws, morning city awakenings, and district ambience in player-founded cities.")
+        .define("empires", true)
+
     val SPEC: ModConfigSpec = BUILDER.build()
 }
