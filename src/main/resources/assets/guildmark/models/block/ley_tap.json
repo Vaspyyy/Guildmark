@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "guildmark:block/ley_tap_top",
+    "side": "guildmark:block/ley_tap_side"
+  }
+}

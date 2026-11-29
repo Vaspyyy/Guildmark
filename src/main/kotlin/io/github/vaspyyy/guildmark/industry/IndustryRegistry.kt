@@ -1,6 +1,9 @@
 package io.github.vaspyyy.guildmark.industry
 
 import io.github.vaspyyy.guildmark.Guildmark
+import io.github.vaspyyy.guildmark.aether.LeyCompassItem
+import io.github.vaspyyy.guildmark.aether.LeyTapBlock
+import io.github.vaspyyy.guildmark.aether.LeyTapBlockEntity
 import io.github.vaspyyy.guildmark.aether.WardPylonBlock
 import io.github.vaspyyy.guildmark.aether.WardPylonBlockEntity
 import io.github.vaspyyy.guildmark.registry.ModCreativeTabs
@@ -56,6 +59,24 @@ object IndustryRegistry {
     )
     val WARD_PYLON_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("ward_pylon", WARD_PYLON)
 
+    val LEY_TAP: DeferredBlock<LeyTapBlock> = BLOCKS.registerBlock(
+        "ley_tap",
+        ::LeyTapBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.COLOR_PURPLE).strength(4.0f, 9.0f).sound(SoundType.AMETHYST).lightLevel { 11 }
+        },
+    )
+    val LEY_TAP_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("ley_tap", LEY_TAP)
+
+    val RAIL_TERMINUS: DeferredBlock<RailTerminusBlock> = BLOCKS.registerBlock(
+        "rail_terminus",
+        ::RailTerminusBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.METAL).strength(3.5f, 7.0f).sound(SoundType.METAL).lightLevel { 7 }
+        },
+    )
+    val RAIL_TERMINUS_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("rail_terminus", RAIL_TERMINUS)
+
     // ---- Era II Magitech Alloys & Spell-Core Items ----
 
     val TEMPERED_STEEL: DeferredItem<Item> = ITEMS.registerSimpleItem(
@@ -83,6 +104,11 @@ object IndustryRegistry {
         ::SpellCoreItem,
         UnaryOperator<Item.Properties> { it.stacksTo(1).rarity(Rarity.RARE) },
     )
+    val LEY_COMPASS: DeferredItem<LeyCompassItem> = ITEMS.registerItem(
+        "ley_compass",
+        ::LeyCompassItem,
+        UnaryOperator<Item.Properties> { it.stacksTo(1).rarity(Rarity.UNCOMMON) },
+    )
 
     // ---- Block Entities ----
 
@@ -96,6 +122,11 @@ object IndustryRegistry {
             BlockEntityType(BlockEntityType.BlockEntitySupplier(::WardPylonBlockEntity), WARD_PYLON.get())
         }
 
+    val LEY_TAP_ENTITY: DeferredHolder<BlockEntityType<*>, BlockEntityType<LeyTapBlockEntity>> =
+        BLOCK_ENTITIES.register("ley_tap") { ->
+            BlockEntityType(BlockEntityType.BlockEntitySupplier(::LeyTapBlockEntity), LEY_TAP.get())
+        }
+
     fun register(modBus: IEventBus) {
         BLOCKS.register(modBus)
         ITEMS.register(modBus)
@@ -105,7 +136,10 @@ object IndustryRegistry {
             event.accept(FOUNDRY_CORE_ITEM.get())
             event.accept(POWER_AXLE_ITEM.get())
             event.accept(WARD_PYLON_ITEM.get())
+            event.accept(LEY_TAP_ITEM.get())
+            event.accept(RAIL_TERMINUS_ITEM.get())
             event.accept(SPELL_CORE.get())
+            event.accept(LEY_COMPASS.get())
             event.accept(TEMPERED_STEEL.get())
             event.accept(WARD_ALLOY.get())
             event.accept(STARFORGED_INGOT.get())

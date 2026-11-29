@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "guildmark:tempered_steel",
+    "C": "guildmark:spell_core",
+    "W": "guildmark:ward_alloy",
+    "B": "minecraft:stone_bricks"
+  },
+  "pattern": [
+    "SCS",
+    "BWB",
+    "BSB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:ley_tap"
+  }
+}

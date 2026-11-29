@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "A": "minecraft:amethyst_shard",
+    "S": "guildmark:tempered_steel"
+  },
+  "pattern": [
+    " G ",
+    "SAS",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:ley_compass"
+  }
+}

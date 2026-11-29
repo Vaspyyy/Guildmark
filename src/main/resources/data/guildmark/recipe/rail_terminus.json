@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "guildmark:tempered_steel",
+    "R": "minecraft:rail",
+    "G": "minecraft:gold_ingot",
+    "#": "#minecraft:planks"
+  },
+  "pattern": [
+    "SGS",
+    "#R#",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:rail_terminus"
+  }
+}

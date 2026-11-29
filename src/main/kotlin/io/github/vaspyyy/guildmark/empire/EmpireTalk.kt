@@ -108,6 +108,31 @@ object EmpireTalk : TopicSource {
                 )
             }
         }
+
+        // 4. Geopolitical chatter about active treaties / alliances / wars with the 4 powers
+        val dip = io.github.vaspyyy.guildmark.war.DiplomacyData.peek(ask.level)
+        val notable = dip?.powers?.firstOrNull {
+            it.stance == io.github.vaspyyy.guildmark.war.DiplomaticStance.ALLIED ||
+                it.stance == io.github.vaspyyy.guildmark.war.DiplomaticStance.TRADE_PACT ||
+                it.stance == io.github.vaspyyy.guildmark.war.DiplomaticStance.AT_WAR
+        }
+        if (notable != null) {
+            val key = "talk.detail.empire.diplomacy.${notable.stance.id}"
+            val detail = Speech.of(key, notable.displayName)
+            val say = Say.line(ask, "deed.praise", detail)
+            if (say != null) {
+                out.add(
+                    Topic(
+                        id = "empire.dip.${notable.doctrine.id}.${notable.stance.id}",
+                        kind = Kind.NEWS,
+                        weight = 0.50,
+                        say = say,
+                        least = Familiarity.STRANGER,
+                        tone = if (notable.stance == io.github.vaspyyy.guildmark.war.DiplomaticStance.AT_WAR) -1 else 1,
+                    ),
+                )
+            }
+        }
     }
 
     override fun choice(ask: Ask): Choice? {

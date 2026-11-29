@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "guildmark:block/rail_terminus_top",
+    "front": "guildmark:block/rail_terminus_front",
+    "side": "guildmark:block/rail_terminus_side"
+  }
+}

@@ -362,12 +362,14 @@ class FoundryCoreBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Ind
             state.`is`(Blocks.DEEPSLATE_BRICKS) || state.`is`(Blocks.DEEPSLATE_TILES) || state.`is`(Blocks.BRICKS) ||
             state.`is`(Blocks.IRON_BLOCK) || state.`is`(Blocks.COBBLESTONE) || state.`is`(Blocks.POLISHED_BLACKSTONE_BRICKS)
 
-    /** Checks for mechanical torque from an adjacent Power Axle (near water or high wind) or a turning Guildmark Mill. */
+    /** Checks for mechanical torque from an adjacent Power Axle, Ley-Line Tap, or a turning Guildmark Mill. */
     private fun checkTorque(level: ServerLevel, center: BlockPos): Boolean {
         if (Mills.near(level, center) != null) return true
         for (dir in Direction.entries) {
             val adj = center.relative(dir)
-            if (level.getBlockState(adj).`is`(IndustryRegistry.POWER_AXLE.get())) {
+            val st = level.getBlockState(adj)
+            if (st.`is`(IndustryRegistry.LEY_TAP.get())) return true
+            if (st.`is`(IndustryRegistry.POWER_AXLE.get())) {
                 if (adj.y >= 88) return true
                 for (wDir in Direction.Plane.HORIZONTAL) {
                     if (level.getFluidState(adj.relative(wDir)).isSource || level.getFluidState(adj.below().relative(wDir)).isSource) {

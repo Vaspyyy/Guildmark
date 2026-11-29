@@ -158,6 +158,72 @@ object EmpireCommand {
                 .then(Commands.literal("elevate").executes { elevate(it.source) })
                 .then(Commands.literal("era").executes { advanceEra(it.source) })
                 .then(Commands.literal("aether").executes { inspectAether(it.source) })
+                .then(Commands.literal("ley").executes { inspectLey(it.source) })
+                .then(
+                    Commands.literal("rail")
+                        .then(Commands.literal("list").executes { listRail(it.source) })
+                        .then(
+                            Commands.literal("link")
+                                .then(
+                                    Commands.argument("station", StringArgumentType.string())
+                                        .executes { linkRail(it.source, StringArgumentType.getString(it, "station")) },
+                                ),
+                        ),
+                )
+                .then(
+                    Commands.literal("diplomacy")
+                        .executes { diplomacyStatus(it.source) }
+                        .then(Commands.literal("status").executes { diplomacyStatus(it.source) })
+                        .then(
+                            Commands.literal("treaty")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .executes { dipTreaty(it.source, StringArgumentType.getString(it, "power")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("alliance")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .executes { dipAlliance(it.source, StringArgumentType.getString(it, "power")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("tribute")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .then(
+                                            Commands.argument("marks", IntegerArgumentType.integer(10, 500))
+                                                .executes {
+                                                    dipTribute(
+                                                        it.source,
+                                                        StringArgumentType.getString(it, "power"),
+                                                        IntegerArgumentType.getInteger(it, "marks"),
+                                                    )
+                                                },
+                                        ),
+                                ),
+                        )
+                        .then(
+                            Commands.literal("embargo")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .executes { dipEmbargo(it.source, StringArgumentType.getString(it, "power")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("import")
+                                .then(
+                                    Commands.argument("power", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.war.RivalDoctrine.entries.map { it.id }, b) }
+                                        .executes { dipImport(it.source, StringArgumentType.getString(it, "power")) },
+                                ),
+                        ),
+                )
                 .then(Commands.literal("ledger").executes { openLedger(it.source) })
                 .then(Commands.literal("soil").executes { inspectSoil(it.source) })
                 .then(
@@ -692,5 +758,107 @@ object EmpireCommand {
             true,
         )
         return 1
+    }
+
+    private fun inspectLey(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val level = source.level
+        val pos = player.blockPosition()
+        val strength = io.github.vaspyyy.guildmark.aether.LeyLines.strength(level, pos)
+        val nexus = io.github.vaspyyy.guildmark.aether.LeyLines.nearestNexus(level, pos)
+        val dist = io.github.vaspyyy.guildmark.aether.LeyLines.dist2D(pos, nexus).toInt()
+        val dir = io.github.vaspyyy.guildmark.aether.LeyLines.cardinalDirection(pos, nexus)
+        player.sendSystemMessage(
+            Component.translatable("message.guildmark.aether.ley_reading", strength, dist, dir)
+                .withStyle(ChatFormatting.LIGHT_PURPLE),
+        )
+        return 1
+    }
+
+    private fun listRail(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val rail = io.github.vaspyyy.guildmark.industry.RailNetworkData.peek(source.level)
+        if (rail == null || rail.stations.isEmpty()) {
+            player.sendSystemMessage(Component.translatable("message.guildmark.industry.rail.none").withStyle(ChatFormatting.GRAY))
+            return 1
+        }
+        player.sendSystemMessage(
+            Component.translatable("message.guildmark.industry.rail.header", rail.stations.size, rail.lines.size)
+                .withStyle(ChatFormatting.GOLD),
+        )
+        for (st in rail.stations) {
+            player.sendSystemMessage(
+                Component.translatable("message.guildmark.industry.rail.station_line", st.name, st.pos.x, st.pos.z, rail.linesOf(st.id).size)
+                    .withStyle(ChatFormatting.GRAY),
+            )
+        }
+        return 1
+    }
+
+    private fun linkRail(source: CommandSourceStack, stationName: String): Int {
+        val player = source.playerOrException
+        val v = io.github.vaspyyy.guildmark.industry.RailSim.linkCommand(source.level, player, stationName)
+        if (v.ok) {
+            source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false)
+            return 1
+        }
+        source.sendFailure(v.message)
+        return 0
+    }
+
+    private fun diplomacyStatus(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val dip = io.github.vaspyyy.guildmark.war.DiplomacyData.get(source.level)
+        player.sendSystemMessage(Component.translatable("message.guildmark.war.header").withStyle(ChatFormatting.GOLD))
+        for (p in dip.powers) {
+            player.sendSystemMessage(
+                Component.translatable(
+                    "message.guildmark.war.power_line",
+                    p.displayName, p.stance.label, p.relation, p.era.label, p.provinces, p.militaryPower, p.doctrine.specialty,
+                ).withStyle(ChatFormatting.GRAY),
+            )
+        }
+        return 1
+    }
+
+    private fun parsePower(source: CommandSourceStack, id: String): io.github.vaspyyy.guildmark.war.RivalDoctrine? {
+        val doc = io.github.vaspyyy.guildmark.war.RivalDoctrine.byId(id)
+        if (doc == null) source.sendFailure(Component.translatable("message.guildmark.war.bad_power", id))
+        return doc
+    }
+
+    private fun dipTreaty(source: CommandSourceStack, powerId: String): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.DiplomacySim.signTradePact(source.level, source.playerOrException, doc)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun dipAlliance(source: CommandSourceStack, powerId: String): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.DiplomacySim.formAlliance(source.level, source.playerOrException, doc)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun dipTribute(source: CommandSourceStack, powerId: String, marks: Int): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.DiplomacySim.sendTribute(source.level, source.playerOrException, doc, marks)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GREEN) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun dipEmbargo(source: CommandSourceStack, powerId: String): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.DiplomacySim.declareEmbargo(source.level, doc)
+        source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.RED) }, false)
+        return 1
+    }
+
+    private fun dipImport(source: CommandSourceStack, powerId: String): Int {
+        val doc = parsePower(source, powerId) ?: return 0
+        val v = io.github.vaspyyy.guildmark.war.DiplomacySim.importSpecialty(source.level, source.playerOrException, doc)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
     }
 }
