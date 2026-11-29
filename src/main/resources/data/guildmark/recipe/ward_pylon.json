@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "L": "minecraft:lantern",
+    "S": "minecraft:stone_bricks",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "GLG",
+    "SIS",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:ward_pylon"
+  }
+}

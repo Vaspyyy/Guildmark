@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "guildmark:block/foundry_core_top",
+    "front": "guildmark:block/foundry_core_front",
+    "side": "guildmark:block/foundry_core_side"
+  }
+}

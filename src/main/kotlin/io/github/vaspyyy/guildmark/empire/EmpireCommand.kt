@@ -156,6 +156,8 @@ object EmpireCommand {
                         ),
                 )
                 .then(Commands.literal("elevate").executes { elevate(it.source) })
+                .then(Commands.literal("era").executes { advanceEra(it.source) })
+                .then(Commands.literal("aether").executes { inspectAether(it.source) })
                 .then(Commands.literal("ledger").executes { openLedger(it.source) })
                 .then(Commands.literal("soil").executes { inspectSoil(it.source) })
                 .then(
@@ -198,6 +200,13 @@ object EmpireCommand {
                                     Commands.argument("era", StringArgumentType.word())
                                         .suggests { _, b -> SharedSuggestionProvider.suggest(Era.entries.map { it.id }, b) }
                                         .executes { opSetEra(it.source, StringArgumentType.getString(it, "era")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("aether")
+                                .then(
+                                    Commands.argument("delta", IntegerArgumentType.integer(-100, 100))
+                                        .executes { opAddAether(it.source, IntegerArgumentType.getInteger(it, "delta")) },
                                 ),
                         ),
                 ),
@@ -639,6 +648,49 @@ object EmpireCommand {
         city.era = era
         Empires.get(source.level).changed()
         source.sendSuccess({ Component.translatable("message.guildmark.empire.era_set", city.name, era.label).withStyle(ChatFormatting.GOLD) }, true)
+        return 1
+    }
+
+    private fun advanceEra(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val city = activeCity(player) ?: run {
+            source.sendFailure(Component.translatable("message.guildmark.empire.not_in_city"))
+            return 0
+        }
+        if (city.founder != player.uuid && !player.isCreative) {
+            source.sendFailure(Component.translatable("message.guildmark.empire.not_founder", city.name))
+            return 0
+        }
+        val v = EmpireSim.advanceEra(source.level, player, city)
+        if (v.ok) {
+            source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false)
+            return 1
+        }
+        source.sendFailure(v.message)
+        return 0
+    }
+
+    private fun inspectAether(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val level = source.level
+        val pos = player.blockPosition()
+        val strain = io.github.vaspyyy.guildmark.aether.AetherData.strainAt(level, pos)
+        val tier = io.github.vaspyyy.guildmark.aether.AetherTier.of(strain)
+        val containment = io.github.vaspyyy.guildmark.aether.AetherData.peek(level)?.containmentAt(pos) ?: 0
+        player.sendSystemMessage(
+            Component.translatable("message.guildmark.aether.report", tier.label, strain.toInt(), containment)
+                .withColor(tier.color),
+        )
+        return 1
+    }
+
+    private fun opAddAether(source: CommandSourceStack, delta: Int): Int {
+        val player = source.playerOrException
+        val cell = io.github.vaspyyy.guildmark.aether.AetherData.get(source.level).addStrain(player.blockPosition(), delta.toDouble())
+        source.sendSuccess(
+            { Component.translatable("message.guildmark.aether.set", cell.tier.label, cell.strain.toInt()).withColor(cell.tier.color) },
+            true,
+        )
         return 1
     }
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "A": "minecraft:amethyst_shard",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " G ",
+    "IAI",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:spell_core"
+  }
+}

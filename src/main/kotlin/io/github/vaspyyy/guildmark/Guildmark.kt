@@ -264,6 +264,8 @@ class Guildmark(modBus: IEventBus, container: ModContainer) {
         io.github.vaspyyy.guildmark.village.live.VillageCommand.init()
         // Living Empire spine: earnable charters, player-founded cities, hand-built plot recognition, laws and morning awakenings (empire/)
         io.github.vaspyyy.guildmark.empire.Empire.register(modBus)
+        // Era II Industry & Aether Containment: Civic Blast Foundries, Spell-Core Sockets, Prayer Ward Pylons & Aether-Strain (industry/, aether/)
+        io.github.vaspyyy.guildmark.industry.Industry.register(modBus)
         modBus.addListener(EntityAttributeCreationEvent::class.java) {
             it.put(ModEntities.GUILD_MEMBER.get(), GuildMember.createAttributes().build())
             it.put(ModEntities.STORY_NPC.get(), StoryNpc.createAttributes().build())

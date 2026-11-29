@@ -89,6 +89,10 @@ PREFIXES = {
         "empire.guildmark.", "message.guildmark.empire.", "news.guildmark.empire.",
         "talk.detail.empire.", "talk.guildmark.choice.empire.", "gui.guildmark.empire.",
         "block.guildmark.charter_desk", "item.guildmark.survey_stake", "item.guildmark.rich_mulch",
+        "industry.guildmark.", "aether.guildmark.", "message.guildmark.industry.", "message.guildmark.aether.",
+        "block.guildmark.foundry_core", "block.guildmark.power_axle", "block.guildmark.ward_pylon",
+        "item.guildmark.tempered_steel", "item.guildmark.ward_alloy", "item.guildmark.starforged_ingot",
+        "item.guildmark.aether_shard", "item.guildmark.mutant_essence", "item.guildmark.spell_core",
     ),
 }
 

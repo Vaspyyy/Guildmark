@@ -187,6 +187,50 @@ object EmpireSim {
         )
     }
 
+    /**
+     * Advances [city] to the next Arcano-Industrial [Era] when earned civic/industrial milestones
+     * are met (no forced boss locks — purely grounded in real city capacity & crafted alloys).
+     */
+    fun advanceEra(level: ServerLevel, player: ServerPlayer, city: CharterCity): CivicLegitimacy.Verdict {
+        val next = city.era.next
+            ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.max_era", city.name))
+
+        when (next) {
+            Era.FOUNDRY -> {
+                if (city.tier < CityTier.CHARTER_TOWN) {
+                    return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.era.need_tier", next.label, CityTier.CHARTER_TOWN.label))
+                }
+                val hasSmithOrAlloy = city.plots.any { it.role == PlotRole.SMITHY } ||
+                    net.minecraft.world.ContainerHelper.clearOrCountMatchingItems(
+                        player.inventory,
+                        { it.`is`(io.github.vaspyyy.guildmark.industry.IndustryRegistry.TEMPERED_STEEL.get()) },
+                        Int.MAX_VALUE,
+                        true,
+                    ) >= 4
+                if (!hasSmithOrAlloy) {
+                    return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.era.need_foundry"))
+                }
+                if (city.treasury < 200) {
+                    return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.era.need_treasury", next.label, 200, city.treasury))
+                }
+                city.treasury -= 200
+            }
+            else -> {
+                val cost = next.number * 400
+                if (city.treasury < cost) {
+                    return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.era.need_treasury", next.label, cost, city.treasury))
+                }
+                city.treasury -= cost
+            }
+        }
+
+        city.era = next
+        Empires.get(level).changed()
+        level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 0.85f)
+        level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0f, 0.75f)
+        return CivicLegitimacy.Verdict(true, Component.translatable("message.guildmark.empire.era_set", city.name, next.label))
+    }
+
     // ---- Hand-Built Plot Protection (safe from creeper/explosion/mob griefing) ----
 
     fun onExplode(event: ExplosionEvent.Detonate) {
