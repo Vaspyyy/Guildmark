@@ -155,7 +155,17 @@ object EmpireCommand {
                                 ),
                         ),
                 )
-                .then(Commands.literal("elevate").executes { elevate(it.source) }),
+                .then(Commands.literal("elevate").executes { elevate(it.source) })
+                .then(Commands.literal("ledger").executes { openLedger(it.source) })
+                .then(Commands.literal("soil").executes { inspectSoil(it.source) })
+                .then(
+                    Commands.literal("build")
+                        .then(
+                            Commands.argument("template", StringArgumentType.word())
+                                .suggests { _, b -> SharedSuggestionProvider.suggest(CivicTemplate.entries.map { it.id }, b) }
+                                .executes { commissionBuild(it.source, StringArgumentType.getString(it, "template")) },
+                        ),
+                ),
         )
 
         // ---- Op/testing /guildmark empire suite ----
@@ -516,6 +526,33 @@ object EmpireCommand {
             return 0
         }
         val verdict = EmpireSim.elevate(source.level, player, city)
+        if (verdict.ok) {
+            source.sendSuccess({ verdict.message.copy().withStyle(ChatFormatting.GOLD) }, false)
+            return 1
+        }
+        source.sendFailure(verdict.message)
+        return 0
+    }
+
+    private fun openLedger(source: CommandSourceStack): Int {
+        EmpirePayloads.openLedger(source.playerOrException)
+        return 1
+    }
+
+    private fun inspectSoil(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        DeepFarming.sendSoilReport(source.level, player, player.blockPosition())
+        return 1
+    }
+
+    private fun commissionBuild(source: CommandSourceStack, templateId: String): Int {
+        val player = source.playerOrException
+        val tmpl = CivicTemplate.byId(templateId)
+        if (tmpl == null) {
+            source.sendFailure(Component.translatable("message.guildmark.empire.build.unknown", templateId))
+            return 0
+        }
+        val verdict = CivicBuilder.commission(source.level, player, tmpl)
         if (verdict.ok) {
             source.sendSuccess({ verdict.message.copy().withStyle(ChatFormatting.GOLD) }, false)
             return 1

@@ -331,8 +331,10 @@ class CharterCity(
     val districts: MutableList<DistrictZone> = ArrayList(),
     val plots: MutableList<RecognizedPlot> = ArrayList(),
     val stewards: MutableList<StewardRec> = ArrayList(),
+    val buildSites: MutableList<BuildSite> = ArrayList(),
     var nextPlotId: Int = 1,
     var nextDistrictId: Int = 1,
+    var nextBuildId: Int = 1,
 ) {
     val radius: Int get() = tier.radius
 
@@ -368,6 +370,8 @@ class CharterCity(
             val lastDecreeId: String,
             val nextPlotId: Int,
             val nextDistrictId: Int,
+            val nextBuildId: Int,
+            val buildSites: List<BuildSite>,
         )
 
         private val STATS_CODEC: Codec<Stats> = RecordCodecBuilder.create { i ->
@@ -381,6 +385,8 @@ class CharterCity(
                 Codec.STRING.optionalFieldOf("last_decree_id", "").forGetter(Stats::lastDecreeId),
                 Codec.INT.optionalFieldOf("next_plot_id", 1).forGetter(Stats::nextPlotId),
                 Codec.INT.optionalFieldOf("next_district_id", 1).forGetter(Stats::nextDistrictId),
+                Codec.INT.optionalFieldOf("next_build_id", 1).forGetter(Stats::nextBuildId),
+                keptList(BuildSite.CODEC).keptField("build_sites") { listOf() }.forGetter(Stats::buildSites),
             ).apply(i, ::Stats)
         }
 
@@ -397,10 +403,10 @@ class CharterCity(
                 Codec.STRING.optionalFieldOf("era", "charter").forGetter { it.era.id },
                 Codec.STRING.optionalFieldOf("charter_path", "agrarian").forGetter { it.charterPath.id },
                 Codec.LONG.optionalFieldOf("founded_day", 0L).forGetter(CharterCity::foundedDay),
-                STATS_CODEC.optionalFieldOf("stats", Stats(0, 60, 35, 0, -1L, -1L, "", 1, 1)).forGetter {
+                STATS_CODEC.optionalFieldOf("stats", Stats(0, 60, 35, 0, -1L, -1L, "", 1, 1, 1, listOf())).forGetter {
                     Stats(
                         it.treasury, it.morale, it.prosperity, it.dailyTaxIncome,
-                        it.lastTickDay, it.lastDecreeDay, it.lastDecreeId, it.nextPlotId, it.nextDistrictId,
+                        it.lastTickDay, it.lastDecreeDay, it.lastDecreeId, it.nextPlotId, it.nextDistrictId, it.nextBuildId, it.buildSites,
                     )
                 },
                 Codec.STRING.listOf().optionalFieldOf("laws", listOf()).forGetter { c -> c.activeLaws.map { it.id } },
@@ -431,8 +437,10 @@ class CharterCity(
                     districts = ArrayList(districts),
                     plots = ArrayList(plots),
                     stewards = ArrayList(stewards),
+                    buildSites = ArrayList(stats.buildSites),
                     nextPlotId = maxOf(stats.nextPlotId, (plots.maxOfOrNull { it.id } ?: 0) + 1),
                     nextDistrictId = maxOf(stats.nextDistrictId, (districts.maxOfOrNull { it.id } ?: 0) + 1),
+                    nextBuildId = maxOf(stats.nextBuildId, (stats.buildSites.maxOfOrNull { it.id } ?: 0) + 1),
                 )
             }
         }

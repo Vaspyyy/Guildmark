@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "guildmark:block/charter_desk_top",
+    "front": "guildmark:block/charter_desk_front",
+    "side": "guildmark:block/charter_desk_side"
+  }
+}

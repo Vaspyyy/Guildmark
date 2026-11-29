@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:book",
+    "G": "minecraft:gold_ingot",
+    "I": "minecraft:iron_ingot",
+    "#": "#minecraft:planks"
+  },
+  "pattern": [
+    "GBG",
+    "###",
+    "I#I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:charter_desk"
+  }
+}

@@ -84,4 +84,12 @@ object ClientHooks {
     fun travelled(payload: WardfireTravelledPayload) {
         TravelFade.travelled(payload.arrived)
     }
+
+    /** Opens or refreshes the Imperial Charter Ledger screen (Slice 1B). */
+    fun openEmpireLedger(payload: io.github.vaspyyy.guildmark.empire.OpenEmpireLedgerPayload) {
+        val minecraft = Minecraft.getInstance()
+        val current = minecraft.gui.screen() as? io.github.vaspyyy.guildmark.client.empire.EmpireLedgerScreen
+        if (current != null) current.refresh(payload)
+        else minecraft.gui.setScreen(io.github.vaspyyy.guildmark.client.empire.EmpireLedgerScreen(payload))
+    }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "I": "minecraft:iron_nugget",
+    "S": "minecraft:stick",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    " GP",
+    " S ",
+    "I  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:survey_stake"
+  }
+}

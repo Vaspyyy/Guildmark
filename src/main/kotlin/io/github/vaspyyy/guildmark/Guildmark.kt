@@ -263,7 +263,7 @@ class Guildmark(modBus: IEventBus, container: ModContainer) {
         io.github.vaspyyy.guildmark.village.live.Villages.register()
         io.github.vaspyyy.guildmark.village.live.VillageCommand.init()
         // Living Empire spine: earnable charters, player-founded cities, hand-built plot recognition, laws and morning awakenings (empire/)
-        io.github.vaspyyy.guildmark.empire.Empire.register()
+        io.github.vaspyyy.guildmark.empire.Empire.register(modBus)
         modBus.addListener(EntityAttributeCreationEvent::class.java) {
             it.put(ModEntities.GUILD_MEMBER.get(), GuildMember.createAttributes().build())
             it.put(ModEntities.STORY_NPC.get(), StoryNpc.createAttributes().build())

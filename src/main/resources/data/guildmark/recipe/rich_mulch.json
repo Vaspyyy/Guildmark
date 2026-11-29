@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone_meal",
+    "minecraft:bone_meal",
+    "minecraft:wheat",
+    "minecraft:dirt"
+  ],
+  "result": {
+    "count": 4,
+    "id": "guildmark:rich_mulch"
+  }
+}

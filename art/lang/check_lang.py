@@ -87,7 +87,8 @@ PREFIXES = {
     ),
     "empire": (
         "empire.guildmark.", "message.guildmark.empire.", "news.guildmark.empire.",
-        "talk.detail.empire.", "talk.guildmark.choice.empire.",
+        "talk.detail.empire.", "talk.guildmark.choice.empire.", "gui.guildmark.empire.",
+        "block.guildmark.charter_desk", "item.guildmark.survey_stake", "item.guildmark.rich_mulch",
     ),
 }
 
