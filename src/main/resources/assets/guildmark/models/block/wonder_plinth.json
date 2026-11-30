@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "guildmark:block/wonder_plinth_top",
+    "side": "guildmark:block/wonder_plinth_side"
+  }
+}

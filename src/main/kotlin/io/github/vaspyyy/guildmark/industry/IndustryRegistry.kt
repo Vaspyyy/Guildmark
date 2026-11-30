@@ -9,6 +9,10 @@ import io.github.vaspyyy.guildmark.aether.WardPylonBlock
 import io.github.vaspyyy.guildmark.aether.WardPylonBlockEntity
 import io.github.vaspyyy.guildmark.war.WarHornItem
 import io.github.vaspyyy.guildmark.war.WarTableBlock
+import io.github.vaspyyy.guildmark.wonder.AetherReactorBlock
+import io.github.vaspyyy.guildmark.wonder.RiftGateBlock
+import io.github.vaspyyy.guildmark.wonder.SovereignCrownItem
+import io.github.vaspyyy.guildmark.wonder.WonderPlinthBlock
 import io.github.vaspyyy.guildmark.registry.ModCreativeTabs
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.BlockItem
@@ -116,6 +120,33 @@ object IndustryRegistry {
     )
     val ABYSS_LIFT_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("abyss_lift", ABYSS_LIFT)
 
+    val AETHER_REACTOR: DeferredBlock<AetherReactorBlock> = BLOCKS.registerBlock(
+        "aether_reactor",
+        ::AetherReactorBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.GOLD).strength(5.0f, 14.0f).sound(SoundType.AMETHYST).lightLevel { 15 }
+        },
+    )
+    val AETHER_REACTOR_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("aether_reactor", AETHER_REACTOR)
+
+    val RIFT_GATE: DeferredBlock<RiftGateBlock> = BLOCKS.registerBlock(
+        "rift_gate",
+        ::RiftGateBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.COLOR_PURPLE).strength(6.0f, 16.0f).sound(SoundType.AMETHYST).lightLevel { 14 }
+        },
+    )
+    val RIFT_GATE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("rift_gate", RIFT_GATE)
+
+    val WONDER_PLINTH: DeferredBlock<WonderPlinthBlock> = BLOCKS.registerBlock(
+        "wonder_plinth",
+        ::WonderPlinthBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.GOLD).strength(6.0f, 20.0f).sound(SoundType.STONE).lightLevel { 15 }
+        },
+    )
+    val WONDER_PLINTH_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("wonder_plinth", WONDER_PLINTH)
+
     // ---- Era II Magitech Alloys & Spell-Core Items ----
 
     val TEMPERED_STEEL: DeferredItem<Item> = ITEMS.registerSimpleItem(
@@ -165,6 +196,15 @@ object IndustryRegistry {
         "abyssal_core",
         UnaryOperator<Item.Properties> { it.rarity(Rarity.EPIC).fireResistant() },
     )
+    val TRANSCENDENT_CAPACITOR: DeferredItem<Item> = ITEMS.registerSimpleItem(
+        "transcendent_capacitor",
+        UnaryOperator<Item.Properties> { it.rarity(Rarity.EPIC).fireResistant() },
+    )
+    val SOVEREIGN_CROWN: DeferredItem<SovereignCrownItem> = ITEMS.registerItem(
+        "sovereign_crown",
+        ::SovereignCrownItem,
+        UnaryOperator<Item.Properties> { it.stacksTo(1).rarity(Rarity.EPIC).fireResistant() },
+    )
 
     // ---- Block Entities ----
 
@@ -198,15 +238,20 @@ object IndustryRegistry {
             event.accept(SKY_DOCK_ITEM.get())
             event.accept(GOLEM_ASSEMBLER_ITEM.get())
             event.accept(ABYSS_LIFT_ITEM.get())
+            event.accept(AETHER_REACTOR_ITEM.get())
+            event.accept(RIFT_GATE_ITEM.get())
+            event.accept(WONDER_PLINTH_ITEM.get())
             event.accept(SPELL_CORE.get())
             event.accept(LEY_COMPASS.get())
             event.accept(WAR_HORN.get())
+            event.accept(SOVEREIGN_CROWN.get())
             event.accept(TEMPERED_STEEL.get())
             event.accept(WARD_ALLOY.get())
             event.accept(STARFORGED_INGOT.get())
             event.accept(DEEP_IRON.get())
             event.accept(VOIDSTONE.get())
             event.accept(ABYSSAL_CORE.get())
+            event.accept(TRANSCENDENT_CAPACITOR.get())
             event.accept(AETHER_SHARD.get())
             event.accept(MUTANT_ESSENCE.get())
         }

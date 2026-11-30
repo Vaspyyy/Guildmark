@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "guildmark:transcendent_capacitor",
+    "V": "guildmark:voidstone",
+    "D": "guildmark:deep_iron",
+    "O": "minecraft:crying_obsidian"
+  },
+  "pattern": [
+    "OVO",
+    "DTD",
+    "OVO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:rift_gate"
+  }
+}

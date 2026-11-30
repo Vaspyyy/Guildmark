@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "guildmark:block/aether_reactor_top",
+    "side": "guildmark:block/aether_reactor_side"
+  }
+}

@@ -265,7 +265,7 @@ def make_models_and_data():
         "key": {
             "T": "guildmark:tempered_steel",
             "S": "guildmark:starforged_ingot",
-            "C": "minecraft:chain",
+            "C": "minecraft:iron_chain",
             "B": "minecraft:deepslate_bricks",
         },
         "pattern": [

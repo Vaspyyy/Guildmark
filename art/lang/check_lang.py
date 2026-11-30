@@ -97,9 +97,12 @@ PREFIXES = {
         "block.guildmark.war_table", "item.guildmark.war_horn",
         "block.guildmark.sky_dock", "block.guildmark.golem_assembler", "block.guildmark.abyss_lift",
         "item.guildmark.deep_iron", "item.guildmark.voidstone", "item.guildmark.abyssal_core",
-        "entity.guildmark.ward_golem", "entity.guildmark.abyss_warden",
+        "entity.guildmark.ward_golem", "entity.guildmark.abyss_warden", "entity.guildmark.rift_archon",
+        "block.guildmark.aether_reactor", "block.guildmark.rift_gate", "block.guildmark.wonder_plinth",
+        "item.guildmark.transcendent_capacitor", "item.guildmark.sovereign_crown",
         "war.guildmark.", "message.guildmark.war.", "gui.guildmark.war.",
         "abyss.guildmark.", "message.guildmark.abyss.",
+        "wonder.guildmark.", "message.guildmark.wonder.",
     ),
 }
 

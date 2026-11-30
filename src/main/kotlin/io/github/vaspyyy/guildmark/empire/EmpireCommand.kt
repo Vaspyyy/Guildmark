@@ -300,6 +300,39 @@ object EmpireCommand {
                                 ),
                         ),
                 )
+                .then(
+                    Commands.literal("wonder")
+                        .executes { wonderStatus(it.source) }
+                        .then(Commands.literal("status").executes { wonderStatus(it.source) })
+                        .then(
+                            Commands.literal("build")
+                                .then(
+                                    Commands.argument("kind", StringArgumentType.word())
+                                        .suggests { _, b -> SharedSuggestionProvider.suggest(io.github.vaspyyy.guildmark.wonder.WonderKind.entries.map { it.id }, b) }
+                                        .executes { wonderBuild(it.source, StringArgumentType.getString(it, "kind")) },
+                                ),
+                        ),
+                )
+                .then(
+                    Commands.literal("rift")
+                        .executes { riftList(it.source) }
+                        .then(Commands.literal("list").executes { riftList(it.source) })
+                        .then(
+                            Commands.literal("link")
+                                .then(
+                                    Commands.argument("gate", StringArgumentType.string())
+                                        .executes { riftLink(it.source, StringArgumentType.getString(it, "gate")) },
+                                ),
+                        ),
+                )
+                .then(Commands.literal("grid").executes { gridStatus(it.source) })
+                .then(
+                    Commands.literal("crisis")
+                        .executes { crisisStatus(it.source) }
+                        .then(Commands.literal("status").executes { crisisStatus(it.source) })
+                        .then(Commands.literal("trigger").executes { crisisTrigger(it.source) })
+                        .then(Commands.literal("rally").executes { crisisRally(it.source) }),
+                )
                 .then(Commands.literal("ledger").executes { openLedger(it.source) })
                 .then(Commands.literal("soil").executes { inspectSoil(it.source) })
                 .then(
@@ -1031,6 +1064,102 @@ object EmpireCommand {
     private fun frontierDispatch(source: CommandSourceStack, tier: Int): Int {
         val v = io.github.vaspyyy.guildmark.industry.SkySim.dispatchFrontier(source.level, source.playerOrException, tier)
         if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.AQUA) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun wonderStatus(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val data = io.github.vaspyyy.guildmark.wonder.WonderData.peek(source.level)
+        if (data == null || data.wonders.isEmpty()) {
+            player.sendSystemMessage(Component.translatable("message.guildmark.wonder.none").withStyle(ChatFormatting.GOLD))
+            for (k in io.github.vaspyyy.guildmark.wonder.WonderKind.entries) {
+                player.sendSystemMessage(
+                    Component.translatable("message.guildmark.wonder.catalog_line", k.label, k.costMarks, k.gridPower, k.summary)
+                        .withStyle(ChatFormatting.GRAY),
+                )
+            }
+            return 1
+        }
+        player.sendSystemMessage(
+            Component.translatable("message.guildmark.wonder.header", data.wonders.size, data.totalGridPower())
+                .withStyle(ChatFormatting.GOLD),
+        )
+        for (w in data.wonders) {
+            player.sendSystemMessage(
+                Component.translatable("message.guildmark.wonder.line", w.kind.label, w.cityName, w.percent, w.anchor.x, w.anchor.z)
+                    .withStyle(if (w.completed) ChatFormatting.GOLD else ChatFormatting.AQUA),
+            )
+        }
+        return 1
+    }
+
+    private fun wonderBuild(source: CommandSourceStack, kindId: String): Int {
+        val player = source.playerOrException
+        val kind = io.github.vaspyyy.guildmark.wonder.WonderKind.tryById(kindId)
+        if (kind == null) {
+            source.sendFailure(Component.translatable("message.guildmark.wonder.bad_kind", kindId))
+            return 0
+        }
+        val v = io.github.vaspyyy.guildmark.wonder.WonderSim.commissionWonder(source.level, player, player.blockPosition(), kind)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun riftList(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val data = io.github.vaspyyy.guildmark.wonder.WonderData.peek(source.level)
+        if (data == null || data.gates.isEmpty()) {
+            player.sendSystemMessage(Component.translatable("message.guildmark.wonder.rift.none").withStyle(ChatFormatting.GRAY))
+            return 1
+        }
+        player.sendSystemMessage(Component.translatable("message.guildmark.wonder.rift.header", data.gates.size).withStyle(ChatFormatting.LIGHT_PURPLE))
+        for (g in data.gates) {
+            val linked = data.gateById(g.linkedGateId)?.name ?: "Unlinked"
+            player.sendSystemMessage(
+                Component.translatable("message.guildmark.wonder.rift.line", g.name, g.pos.x, g.pos.z, linked)
+                    .withStyle(ChatFormatting.GRAY),
+            )
+        }
+        return 1
+    }
+
+    private fun riftLink(source: CommandSourceStack, gateName: String): Int {
+        val v = io.github.vaspyyy.guildmark.wonder.WonderSim.linkGate(source.level, source.playerOrException, gateName)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.LIGHT_PURPLE) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun gridStatus(source: CommandSourceStack): Int {
+        io.github.vaspyyy.guildmark.wonder.WonderSim.sendGridReport(source.level, source.playerOrException)
+        return 1
+    }
+
+    private fun crisisStatus(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val c = io.github.vaspyyy.guildmark.wonder.WonderData.peek(source.level)?.crisis
+        if (c == null || !c.active) {
+            player.sendSystemMessage(
+                Component.translatable("message.guildmark.wonder.crisis.calm", c?.victories ?: 0)
+                    .withStyle(ChatFormatting.GREEN),
+            )
+            return 1
+        }
+        player.sendSystemMessage(
+            Component.translatable("message.guildmark.wonder.crisis.active_line", c.phase, c.targetCityName, c.progress)
+                .withStyle(ChatFormatting.DARK_PURPLE),
+        )
+        return 1
+    }
+
+    private fun crisisTrigger(source: CommandSourceStack): Int {
+        val v = io.github.vaspyyy.guildmark.wonder.WonderSim.triggerCrisis(source.level, source.playerOrException)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.DARK_PURPLE) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun crisisRally(source: CommandSourceStack): Int {
+        val v = io.github.vaspyyy.guildmark.wonder.WonderSim.rallyDefenders(source.level, source.playerOrException)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
         return if (v.ok) 1 else 0
     }
 }

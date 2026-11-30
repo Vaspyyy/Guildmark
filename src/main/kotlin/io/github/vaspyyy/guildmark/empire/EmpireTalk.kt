@@ -133,6 +133,51 @@ object EmpireTalk : TopicSource {
                 )
             }
         }
+
+        // 5. Era V World-Wonder awe & Endgame Convergence Crisis alarm
+        val wonderData = io.github.vaspyyy.guildmark.wonder.WonderData.peek(ask.level)
+        if (wonderData != null) {
+            if (wonderData.crisis.active) {
+                val detail = Speech.of("talk.detail.empire.crisis", wonderData.crisis.targetCityName, wonderData.crisis.phase)
+                val say = Say.line(ask, "deed.praise", detail)
+                if (say != null) {
+                    out.add(
+                        Topic(
+                            id = "empire.crisis.${wonderData.crisis.phase}",
+                            kind = Kind.NEWS,
+                            weight = 0.95,
+                            say = say,
+                            least = Familiarity.STRANGER,
+                            tone = -1,
+                        ),
+                    )
+                }
+            } else {
+                val completed = wonderData.wonders.lastOrNull { it.completed }
+                if (completed != null) {
+                    val detail = Speech.of(
+                        "talk.detail.empire.wonder",
+                        "wonder.guildmark.kind.${completed.kind.id}",
+                        completed.cityName,
+                    )
+                    val say = Say.line(ask, "greet.hero", detail)
+                    if (say != null) {
+                        out.add(
+                            Topic(
+                                id = "empire.wonder.${completed.id}",
+                                kind = Kind.WORKS,
+                                weight = 0.62,
+                                say = say,
+                                least = Familiarity.STRANGER,
+                                tone = 1,
+                                gesture = Activity.POINT,
+                                toward = completed.anchor,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
     }
 
     override fun choice(ask: Ask): Choice? {

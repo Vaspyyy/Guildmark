@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "guildmark:transcendent_capacitor",
+    "S": "guildmark:starforged_ingot",
+    "B": "minecraft:beacon",
+    "D": "guildmark:deep_iron"
+  },
+  "pattern": [
+    "STS",
+    "DBD",
+    "SDS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:wonder_plinth"
+  }
+}

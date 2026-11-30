@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "guildmark:transcendent_capacitor",
+    "S": "guildmark:starforged_ingot",
+    "L": "guildmark:ley_tap",
+    "P": "guildmark:ward_pylon"
+  },
+  "pattern": [
+    "SPS",
+    "LTL",
+    "SPS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:aether_reactor"
+  }
+}

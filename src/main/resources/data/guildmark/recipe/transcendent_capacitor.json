@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "guildmark:abyssal_core",
+    "D": "guildmark:deep_iron",
+    "V": "guildmark:voidstone",
+    "W": "guildmark:ward_alloy"
+  },
+  "pattern": [
+    "DWD",
+    "VCV",
+    "DWD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:transcendent_capacitor"
+  }
+}

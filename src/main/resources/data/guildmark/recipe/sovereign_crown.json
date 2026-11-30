@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "T": "guildmark:transcendent_capacitor",
+    "S": "guildmark:starforged_ingot",
+    "G": "minecraft:gold_block"
+  },
+  "pattern": [
+    "S S",
+    "STS",
+    "GGG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:sovereign_crown"
+  }
+}
