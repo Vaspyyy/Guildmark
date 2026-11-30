@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Prediction
+import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.effect.MobEffectInstance
@@ -76,6 +77,18 @@ class AetherReactorBlock(props: Properties) : Block(props) {
         WonderSim.sendGridReport(srv, sp)
         return InteractionResult.CONSUME
     }
+
+    override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: RandomSource) {
+        if (random.nextInt(3) == 0) {
+            level.addParticle(
+                ParticleTypes.END_ROD,
+                pos.x + 0.2 + random.nextDouble() * 0.6,
+                pos.y + 1.05,
+                pos.z + 0.2 + random.nextDouble() * 0.6,
+                0.0, 0.04, 0.0,
+            )
+        }
+    }
 }
 
 /**
@@ -138,6 +151,18 @@ class RiftGateBlock(props: Properties) : Block(props) {
         sp.sendOverlayMessage(Component.translatable("message.guildmark.wonder.rift.jumped", target.name).withStyle(ChatFormatting.LIGHT_PURPLE))
         return InteractionResult.CONSUME
     }
+
+    override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: RandomSource) {
+        for (i in 0 until 2) {
+            level.addParticle(
+                ParticleTypes.PORTAL,
+                pos.x + 0.5 + (random.nextDouble() - 0.5) * 0.9,
+                pos.y + 0.4 + random.nextDouble() * 0.9,
+                pos.z + 0.5 + (random.nextDouble() - 0.5) * 0.9,
+                (random.nextDouble() - 0.5) * 0.15, 0.05, (random.nextDouble() - 0.5) * 0.15,
+            )
+        }
+    }
 }
 
 /**
@@ -179,6 +204,18 @@ class WonderPlinthBlock(props: Properties) : Block(props) {
                 .withStyle(ChatFormatting.GOLD),
         )
         return InteractionResult.CONSUME
+    }
+
+    override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: RandomSource) {
+        if (random.nextInt(4) == 0) {
+            level.addParticle(
+                ParticleTypes.END_ROD,
+                pos.x + 0.5 + (random.nextDouble() - 0.5) * 0.5,
+                pos.y + 1.1,
+                pos.z + 0.5 + (random.nextDouble() - 0.5) * 0.5,
+                0.0, 0.07, 0.0,
+            )
+        }
     }
 }
 

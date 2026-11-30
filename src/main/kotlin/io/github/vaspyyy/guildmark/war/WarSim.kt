@@ -17,11 +17,13 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerBossEvent
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Prediction
+import net.minecraft.world.BossEvent
 import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EntitySpawnReason
@@ -53,6 +55,9 @@ import java.util.UUID
 object WarSim {
     /** Active materialized battle enemies mapped to their campaign id (runtime only). */
     private val liveEnemies = HashMap<UUID, Int>()
+
+    /** Active Rival Marshal boss UUID -> crimson War Assault bossbar (runtime only). */
+    private val marshalBars = HashMap<UUID, ServerBossEvent>()
 
     fun register() {
         val bus = NeoForge.EVENT_BUS
@@ -190,6 +195,12 @@ object WarSim {
                     mob.isCustomNameVisible = true
                     mob.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 3600, 0))
                     mob.addEffect(MobEffectInstance(MobEffects.STRENGTH, 3600, 0))
+                    marshalBars[mob.uuid] = ServerBossEvent(
+                        UUID.randomUUID(),
+                        Component.translatable("bossbar.guildmark.empire.war_assault", doctrine.guild.displayName),
+                        BossEvent.BossBarColor.RED,
+                        BossEvent.BossBarOverlay.NOTCHED_10,
+                    )
                 }
                 level.addFreshEntity(mob)
                 liveEnemies[mob.uuid] = camp.id
@@ -226,6 +237,25 @@ object WarSim {
     private fun tick(server: MinecraftServer) {
         if (!Empire.enabled()) return
         val level = server.overworld()
+
+        // 0. Sync live Rival Marshal War Assault bossbars every 10 ticks
+        if (server.tickCount % 10 == 9 && marshalBars.isNotEmpty()) {
+            val stale = ArrayList<UUID>()
+            for ((uuid, bar) in marshalBars) {
+                val mob = level.getEntity(uuid) as? LivingEntity
+                if (mob == null || !mob.isAlive) {
+                    bar.removeAllPlayers()
+                    stale.add(uuid)
+                    continue
+                }
+                bar.progress = (mob.health / mob.maxHealth.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                val nearby = level.players().filter { it.blockPosition().distSqr(mob.blockPosition()) <= 96 * 96 }.toSet()
+                for (p in bar.players.toList()) if (p !in nearby) bar.removePlayer(p)
+                for (p in nearby) bar.addPlayer(p)
+            }
+            for (u in stale) marshalBars.remove(u)
+        }
+
         val war = WarData.peek(level) ?: return
 
         // 1. Block-by-block Blueprint Repair pass (every 6 ticks)
@@ -296,6 +326,7 @@ object WarSim {
 
     private fun onEntityDeath(event: LivingDeathEvent) {
         val victim = event.entity
+        marshalBars.remove(victim.uuid)?.removeAllPlayers()
         val campId = liveEnemies.remove(victim.uuid) ?: return
         val level = victim.level() as? ServerLevel ?: return
         val war = WarData.peek(level) ?: return

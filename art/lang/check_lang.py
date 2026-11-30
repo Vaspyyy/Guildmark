@@ -103,6 +103,8 @@ PREFIXES = {
         "war.guildmark.", "message.guildmark.war.", "gui.guildmark.war.",
         "abyss.guildmark.", "message.guildmark.abyss.",
         "wonder.guildmark.", "message.guildmark.wonder.",
+        "tooltip.guildmark.empire.", "bossbar.guildmark.empire.",
+        "advancements.guildmark.empire_", "handbook.guildmark.page2",
     ),
 }
 

@@ -282,4 +282,16 @@ class SkyDockBlock(properties: Properties) : Block(properties) {
         SkySim.boardAirship(level, player, port)
         return InteractionResult.SUCCESS
     }
+
+    override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: net.minecraft.util.RandomSource) {
+        if (random.nextInt(5) == 0) {
+            level.addParticle(
+                ParticleTypes.CLOUD,
+                pos.x + 0.5 + (random.nextDouble() - 0.5) * 0.7,
+                pos.y + 1.15,
+                pos.z + 0.5 + (random.nextDouble() - 0.5) * 0.7,
+                0.0, 0.03, 0.0,
+            )
+        }
+    }
 }

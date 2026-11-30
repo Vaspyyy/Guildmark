@@ -16,11 +16,13 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerBossEvent
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Prediction
+import net.minecraft.world.BossEvent
 import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EntitySpawnReason
@@ -48,6 +50,14 @@ object WonderSim {
 
     /** Runtime tracking for active crisis vanguard mobs (slaying them advances crisis progress). */
     private val crisisMobs = HashSet<UUID>()
+
+    /** Live bossbar shown to players near an active Endgame Convergence Crisis. */
+    private val crisisBar = ServerBossEvent(
+        UUID.randomUUID(),
+        Component.empty(),
+        BossEvent.BossBarColor.PURPLE,
+        BossEvent.BossBarOverlay.NOTCHED_10,
+    ).apply { isVisible = false }
 
     fun register() {
         val bus = NeoForge.EVENT_BUS
@@ -197,6 +207,35 @@ object WonderSim {
         if (server.tickCount % 40 == 17) {
             tickAmbientEffects(level, data)
         }
+
+        // 4. Sync live Convergence Crisis Bossbar every 10 ticks
+        if (server.tickCount % 10 == 5) {
+            syncCrisisBossbar(level, data)
+        }
+    }
+
+    private fun syncCrisisBossbar(level: ServerLevel, data: WonderData) {
+        val c = data.crisis
+        if (!c.active) {
+            if (crisisBar.isVisible) {
+                crisisBar.isVisible = false
+                crisisBar.removeAllPlayers()
+            }
+            return
+        }
+        crisisBar.isVisible = true
+        crisisBar.name = Component.translatable("bossbar.guildmark.empire.crisis", c.phase, c.targetCityName, c.progress)
+        val archon = activeArchons.firstOrNull()?.let { level.getEntity(it) as? LivingEntity }
+        crisisBar.progress = if (archon != null && archon.isAlive && archon.maxHealth > 0f) {
+            (archon.health / archon.maxHealth).coerceIn(0f, 1f)
+        } else {
+            (1f - c.progress / 100f).coerceIn(0.05f, 1f)
+        }
+        val nearby = level.players().filter { it.blockPosition().distSqr(c.targetPos) <= 180 * 180 }.toSet()
+        for (p in crisisBar.players.toList()) {
+            if (p !in nearby) crisisBar.removePlayer(p)
+        }
+        for (p in nearby) crisisBar.addPlayer(p)
     }
 
     private fun tickWonderBuilders(level: ServerLevel, data: WonderData) {

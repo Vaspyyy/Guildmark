@@ -1,0 +1,68 @@
+{
+  "parent": "guildmark:guildmark/empire_abyss",
+  "display": {
+    "icon": {
+      "id": "guildmark:wonder_plinth"
+    },
+    "title": {
+      "translate": "advancements.guildmark.empire_wonder.title"
+    },
+    "description": {
+      "translate": "advancements.guildmark.empire_wonder.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:wonder_plinth"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:aether_reactor"
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:rift_gate"
+          }
+        ]
+      }
+    },
+    "has_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:sovereign_crown"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1",
+      "has_2",
+      "has_3"
+    ]
+  ]
+}

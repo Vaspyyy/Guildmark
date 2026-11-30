@@ -1,0 +1,46 @@
+{
+  "parent": "guildmark:guildmark/empire_ley",
+  "display": {
+    "icon": {
+      "id": "guildmark:war_table"
+    },
+    "title": {
+      "translate": "advancements.guildmark.empire_war.title"
+    },
+    "description": {
+      "translate": "advancements.guildmark.empire_war.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:war_table"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:war_horn"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ]
+}

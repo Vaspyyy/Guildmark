@@ -1,0 +1,57 @@
+{
+  "parent": "guildmark:guildmark/empire_war",
+  "display": {
+    "icon": {
+      "id": "guildmark:abyss_lift"
+    },
+    "title": {
+      "translate": "advancements.guildmark.empire_abyss.title"
+    },
+    "description": {
+      "translate": "advancements.guildmark.empire_abyss.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:abyss_lift"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:sky_dock"
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:golem_assembler"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1",
+      "has_2"
+    ]
+  ]
+}

@@ -11,11 +11,13 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerBossEvent
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Prediction
+import net.minecraft.world.BossEvent
 import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EntitySpawnReason
@@ -35,6 +37,9 @@ import java.util.UUID
 object AbyssSim {
     /** Active Layer Warden boss UUID -> layer depth (runtime). */
     private val activeWardens = HashMap<UUID, Int>()
+
+    /** Active Layer Warden boss UUID -> live ServerBossEvent (runtime). */
+    private val wardenBars = HashMap<UUID, ServerBossEvent>()
 
     /** Remembers each delving player's surface return lift position (runtime). */
     private val returnLift = HashMap<UUID, BlockPos>()
@@ -165,8 +170,28 @@ object AbyssSim {
     }
 
     private fun tick(server: MinecraftServer) {
-        if (server.tickCount % 60 != 51 || !Empire.enabled()) return
         val level = server.overworld()
+        if (server.tickCount % 10 == 7 && wardenBars.isNotEmpty()) {
+            val stale = ArrayList<UUID>()
+            for ((uuid, bar) in wardenBars) {
+                val mob = level.getEntity(uuid) as? LivingEntity
+                if (mob == null || !mob.isAlive) {
+                    bar.removeAllPlayers()
+                    stale.add(uuid)
+                    continue
+                }
+                bar.progress = (mob.health / mob.maxHealth.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                val nearby = level.players().filter { it.blockPosition().distSqr(mob.blockPosition()) <= 48 * 48 }.toSet()
+                for (p in bar.players.toList()) if (p !in nearby) bar.removePlayer(p)
+                for (p in nearby) bar.addPlayer(p)
+            }
+            for (u in stale) {
+                wardenBars.remove(u)
+                activeWardens.remove(u)
+            }
+        }
+
+        if (server.tickCount % 60 != 51 || !Empire.enabled()) return
         val data = AbyssData.peek(level) ?: return
         val today = VillageBoards.day(level)
         var dirty = false
@@ -205,6 +230,7 @@ object AbyssSim {
     }
 
     private fun onBossDeath(event: LivingDeathEvent) {
+        wardenBars.remove(event.entity.uuid)?.removeAllPlayers()
         val depth = activeWardens.remove(event.entity.uuid) ?: return
         val level = event.entity.level() as? ServerLevel ?: return
         val data = AbyssData.get(level)
@@ -273,6 +299,12 @@ object AbyssSim {
                     mob.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 300, (layer.depth - 1).coerceAtMost(2)))
                     mob.addEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 300, (layer.depth / 2).coerceAtMost(2)))
                     activeWardens[mob.uuid] = layer.depth
+                    wardenBars[mob.uuid] = ServerBossEvent(
+                        UUID.randomUUID(),
+                        Component.translatable("bossbar.guildmark.empire.abyss_warden", layer.depth),
+                        BossEvent.BossBarColor.PURPLE,
+                        BossEvent.BossBarOverlay.NOTCHED_6,
+                    )
                 }
                 level.addFreshEntity(mob)
             }

@@ -188,6 +188,8 @@ class GuildmarkClient(modBus: IEventBus, container: ModContainer) {
         io.github.vaspyyy.guildmark.client.cooking.CookClient.register(modBus)
         // Tales: the banner of a tale you are in, across the upper screen (client/atlas/TaleBanner)
         io.github.vaspyyy.guildmark.client.atlas.TaleBanner.register(modBus)
+        // Empire & Magitech: survival item tooltips and 3D Ward Pylon, Ley-Tap sky-beam & Foundry renderers
+        io.github.vaspyyy.guildmark.client.empire.EmpireClient.register(modBus)
         HdPack.register(modBus)
         modBus.addListener(RegisterRenderStateModifiersEvent::class.java) { event ->
             event.registerAvatarEntityModifier(CombatAnimator.AVATAR)

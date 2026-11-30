@@ -1,0 +1,57 @@
+{
+  "parent": "guildmark:guildmark/empire_charter",
+  "display": {
+    "icon": {
+      "id": "guildmark:foundry_core"
+    },
+    "title": {
+      "translate": "advancements.guildmark.empire_foundry.title"
+    },
+    "description": {
+      "translate": "advancements.guildmark.empire_foundry.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:foundry_core"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:ward_pylon"
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:tempered_steel"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1",
+      "has_2"
+    ]
+  ]
+}

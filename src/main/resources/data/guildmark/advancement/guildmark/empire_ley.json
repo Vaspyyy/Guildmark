@@ -1,0 +1,57 @@
+{
+  "parent": "guildmark:guildmark/empire_foundry",
+  "display": {
+    "icon": {
+      "id": "guildmark:ley_tap"
+    },
+    "title": {
+      "translate": "advancements.guildmark.empire_ley.title"
+    },
+    "description": {
+      "translate": "advancements.guildmark.empire_ley.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:ley_compass"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:ley_tap"
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:rail_terminus"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1",
+      "has_2"
+    ]
+  ]
+}

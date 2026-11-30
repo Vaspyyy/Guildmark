@@ -54,4 +54,16 @@ class AbyssLiftBlock(properties: Properties) : Block(properties) {
         player.sendSystemMessage(verdict.message.copy().withStyle(if (verdict.ok) ChatFormatting.LIGHT_PURPLE else ChatFormatting.RED))
         return InteractionResult.SUCCESS
     }
+
+    override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: net.minecraft.util.RandomSource) {
+        if (random.nextInt(4) == 0) {
+            level.addParticle(
+                net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
+                pos.x + 0.5 + (random.nextDouble() - 0.5) * 0.6,
+                pos.y + 1.05,
+                pos.z + 0.5 + (random.nextDouble() - 0.5) * 0.6,
+                0.0, 0.025, 0.0,
+            )
+        }
+    }
 }
