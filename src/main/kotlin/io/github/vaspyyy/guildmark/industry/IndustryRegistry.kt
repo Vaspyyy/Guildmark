@@ -1,6 +1,7 @@
 package io.github.vaspyyy.guildmark.industry
 
 import io.github.vaspyyy.guildmark.Guildmark
+import io.github.vaspyyy.guildmark.abyss.AbyssLiftBlock
 import io.github.vaspyyy.guildmark.aether.LeyCompassItem
 import io.github.vaspyyy.guildmark.aether.LeyTapBlock
 import io.github.vaspyyy.guildmark.aether.LeyTapBlockEntity
@@ -88,6 +89,33 @@ object IndustryRegistry {
     )
     val WAR_TABLE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("war_table", WAR_TABLE)
 
+    val SKY_DOCK: DeferredBlock<SkyDockBlock> = BLOCKS.registerBlock(
+        "sky_dock",
+        ::SkyDockBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.METAL).strength(4.0f, 9.0f).sound(SoundType.METAL).lightLevel { 12 }
+        },
+    )
+    val SKY_DOCK_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("sky_dock", SKY_DOCK)
+
+    val GOLEM_ASSEMBLER: DeferredBlock<GolemAssemblerBlock> = BLOCKS.registerBlock(
+        "golem_assembler",
+        ::GolemAssemblerBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.METAL).strength(4.5f, 10.0f).sound(SoundType.ANVIL).lightLevel { 9 }
+        },
+    )
+    val GOLEM_ASSEMBLER_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("golem_assembler", GOLEM_ASSEMBLER)
+
+    val ABYSS_LIFT: DeferredBlock<AbyssLiftBlock> = BLOCKS.registerBlock(
+        "abyss_lift",
+        ::AbyssLiftBlock,
+        UnaryOperator<BlockBehaviour.Properties> {
+            it.mapColor(MapColor.DEEPSLATE).strength(5.0f, 12.0f).sound(SoundType.DEEPSLATE).lightLevel { 10 }
+        },
+    )
+    val ABYSS_LIFT_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("abyss_lift", ABYSS_LIFT)
+
     // ---- Era II Magitech Alloys & Spell-Core Items ----
 
     val TEMPERED_STEEL: DeferredItem<Item> = ITEMS.registerSimpleItem(
@@ -125,6 +153,18 @@ object IndustryRegistry {
         ::WarHornItem,
         UnaryOperator<Item.Properties> { it.stacksTo(1).rarity(Rarity.RARE) },
     )
+    val DEEP_IRON: DeferredItem<Item> = ITEMS.registerSimpleItem(
+        "deep_iron",
+        UnaryOperator<Item.Properties> { it.rarity(Rarity.RARE).fireResistant() },
+    )
+    val VOIDSTONE: DeferredItem<Item> = ITEMS.registerSimpleItem(
+        "voidstone",
+        UnaryOperator<Item.Properties> { it.rarity(Rarity.RARE).fireResistant() },
+    )
+    val ABYSSAL_CORE: DeferredItem<Item> = ITEMS.registerSimpleItem(
+        "abyssal_core",
+        UnaryOperator<Item.Properties> { it.rarity(Rarity.EPIC).fireResistant() },
+    )
 
     // ---- Block Entities ----
 
@@ -155,12 +195,18 @@ object IndustryRegistry {
             event.accept(LEY_TAP_ITEM.get())
             event.accept(RAIL_TERMINUS_ITEM.get())
             event.accept(WAR_TABLE_ITEM.get())
+            event.accept(SKY_DOCK_ITEM.get())
+            event.accept(GOLEM_ASSEMBLER_ITEM.get())
+            event.accept(ABYSS_LIFT_ITEM.get())
             event.accept(SPELL_CORE.get())
             event.accept(LEY_COMPASS.get())
             event.accept(WAR_HORN.get())
             event.accept(TEMPERED_STEEL.get())
             event.accept(WARD_ALLOY.get())
             event.accept(STARFORGED_INGOT.get())
+            event.accept(DEEP_IRON.get())
+            event.accept(VOIDSTONE.get())
+            event.accept(ABYSSAL_CORE.get())
             event.accept(AETHER_SHARD.get())
             event.accept(MUTANT_ESSENCE.get())
         }

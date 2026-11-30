@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "guildmark:tempered_steel",
+    "S": "guildmark:starforged_ingot",
+    "C": "minecraft:chain",
+    "B": "minecraft:deepslate_bricks"
+  },
+  "pattern": [
+    "TST",
+    "BCB",
+    "TCT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:abyss_lift"
+  }
+}

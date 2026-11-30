@@ -95,7 +95,11 @@ PREFIXES = {
         "item.guildmark.aether_shard", "item.guildmark.mutant_essence", "item.guildmark.spell_core",
         "block.guildmark.ley_tap", "block.guildmark.rail_terminus", "item.guildmark.ley_compass",
         "block.guildmark.war_table", "item.guildmark.war_horn",
+        "block.guildmark.sky_dock", "block.guildmark.golem_assembler", "block.guildmark.abyss_lift",
+        "item.guildmark.deep_iron", "item.guildmark.voidstone", "item.guildmark.abyssal_core",
+        "entity.guildmark.ward_golem", "entity.guildmark.abyss_warden",
         "war.guildmark.", "message.guildmark.war.", "gui.guildmark.war.",
+        "abyss.guildmark.", "message.guildmark.abyss.",
     ),
 }
 

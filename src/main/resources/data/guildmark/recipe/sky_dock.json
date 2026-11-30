@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "guildmark:starforged_ingot",
+    "W": "guildmark:ward_alloy",
+    "T": "guildmark:tempered_steel",
+    "A": "guildmark:aether_shard"
+  },
+  "pattern": [
+    "SAS",
+    "TWT",
+    "TTT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:sky_dock"
+  }
+}

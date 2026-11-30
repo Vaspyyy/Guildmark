@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "guildmark:block/sky_dock_top",
+    "side": "guildmark:block/sky_dock_side"
+  }
+}

@@ -262,6 +262,44 @@ object EmpireCommand {
                         )
                         .then(Commands.literal("repair").executes { warRepair(it.source) }),
                 )
+                .then(
+                    Commands.literal("abyss")
+                        .executes { abyssStatus(it.source) }
+                        .then(Commands.literal("status").executes { abyssStatus(it.source) })
+                        .then(
+                            Commands.literal("delve")
+                                .then(
+                                    Commands.argument("layer", IntegerArgumentType.integer(1, 5))
+                                        .executes { abyssDelve(it.source, IntegerArgumentType.getInteger(it, "layer")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("fob")
+                                .then(
+                                    Commands.argument("layer", IntegerArgumentType.integer(1, 5))
+                                        .executes { abyssFob(it.source, IntegerArgumentType.getInteger(it, "layer")) },
+                                ),
+                        )
+                        .then(
+                            Commands.literal("dispatch")
+                                .then(
+                                    Commands.argument("layer", IntegerArgumentType.integer(1, 5))
+                                        .executes { abyssDispatch(it.source, IntegerArgumentType.getInteger(it, "layer")) },
+                                ),
+                        )
+                        .then(Commands.literal("collect").executes { abyssCollect(it.source) }),
+                )
+                .then(
+                    Commands.literal("frontier")
+                        .then(
+                            Commands.literal("dispatch")
+                                .executes { frontierDispatch(it.source, 1) }
+                                .then(
+                                    Commands.argument("tier", IntegerArgumentType.integer(1, 3))
+                                        .executes { frontierDispatch(it.source, IntegerArgumentType.getInteger(it, "tier")) },
+                                ),
+                        ),
+                )
                 .then(Commands.literal("ledger").executes { openLedger(it.source) })
                 .then(Commands.literal("soil").executes { inspectSoil(it.source) })
                 .then(
@@ -945,6 +983,54 @@ object EmpireCommand {
         }
         val v = io.github.vaspyyy.guildmark.war.WarSim.startRepair(source.level, city)
         if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GREEN) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun abyssStatus(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val data = io.github.vaspyyy.guildmark.abyss.AbyssData.peek(source.level)
+        player.sendSystemMessage(
+            Component.translatable(
+                "message.guildmark.abyss.status",
+                data?.unlockedLayer ?: 1, data?.fobs?.size ?: 0,
+            ).withStyle(ChatFormatting.LIGHT_PURPLE),
+        )
+        return 1
+    }
+
+    private fun abyssDelve(source: CommandSourceStack, layer: Int): Int {
+        val player = source.playerOrException
+        val v = io.github.vaspyyy.guildmark.abyss.AbyssSim.delve(source.level, player, player.blockPosition(), layer)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.LIGHT_PURPLE) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun abyssFob(source: CommandSourceStack, layer: Int): Int {
+        val player = source.playerOrException
+        val v = io.github.vaspyyy.guildmark.abyss.AbyssSim.establishFob(source.level, player, layer)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.GOLD) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun abyssDispatch(source: CommandSourceStack, layer: Int): Int {
+        val player = source.playerOrException
+        val v = io.github.vaspyyy.guildmark.abyss.AbyssSim.dispatchCompany(source.level, player, layer)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.LIGHT_PURPLE) }, false) else source.sendFailure(v.message)
+        return if (v.ok) 1 else 0
+    }
+
+    private fun abyssCollect(source: CommandSourceStack): Int {
+        val got = io.github.vaspyyy.guildmark.abyss.AbyssSim.collectHoist(source.level, source.playerOrException)
+        if (got == 0) {
+            source.sendFailure(Component.translatable("message.guildmark.abyss.hoist_empty"))
+            return 0
+        }
+        return got
+    }
+
+    private fun frontierDispatch(source: CommandSourceStack, tier: Int): Int {
+        val v = io.github.vaspyyy.guildmark.industry.SkySim.dispatchFrontier(source.level, source.playerOrException, tier)
+        if (v.ok) source.sendSuccess({ v.message.copy().withStyle(ChatFormatting.AQUA) }, false) else source.sendFailure(v.message)
         return if (v.ok) 1 else 0
     }
 }

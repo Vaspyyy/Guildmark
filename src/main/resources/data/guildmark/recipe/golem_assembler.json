@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "guildmark:ward_alloy",
+    "T": "guildmark:tempered_steel",
+    "C": "guildmark:spell_core",
+    "I": "minecraft:iron_block"
+  },
+  "pattern": [
+    "WCW",
+    "TIT",
+    "WTW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:golem_assembler"
+  }
+}
