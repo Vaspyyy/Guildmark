@@ -1,6 +1,7 @@
 package io.github.vaspyyy.guildmark.abyss
 
 import io.github.vaspyyy.guildmark.empire.EmpireRegistry
+import io.github.vaspyyy.guildmark.empire.Empires
 import io.github.vaspyyy.guildmark.industry.IndustryRegistry
 import io.github.vaspyyy.guildmark.registry.ModItems
 import net.minecraft.core.BlockPos
@@ -29,8 +30,22 @@ object AbyssStructures {
         // Hidden marker in the roof; never use a chest as the marker because players can break it.
         val marker = center.offset(0, 10, -17)
         if (level.getBlockState(marker).`is`(Blocks.REINFORCED_DEEPSLATE)) return
+        // Preserve legacy Slice-5 17x8x17 vaults (return lift sat at z = -7) without overwriting player storage.
+        if (level.getBlockState(center.offset(0, 0, -7)).`is`(IndustryRegistry.ABYSS_LIFT.get())) {
+            level.setBlock(marker, Blocks.REINFORCED_DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS)
+            return
+        }
+        val empires = Empires.peek(level)
+        fun isProtected(pos: BlockPos): Boolean {
+            if (empires?.at(pos)?.protectedPlotAt(pos) != null) return true
+            val existing = level.getBlockState(pos)
+            if (existing.`is`(Blocks.BEDROCK) || existing.`is`(IndustryRegistry.ABYSS_LIFT.get())) return true
+            return level.getBlockEntity(pos) != null
+        }
         fun put(x: Int, y: Int, z: Int, block: Block) {
-            level.setBlock(center.offset(x, y, z), block.defaultBlockState(), Block.UPDATE_CLIENTS)
+            val target = center.offset(x, y, z)
+            if (isProtected(target)) return
+            level.setBlock(target, block.defaultBlockState(), Block.UPDATE_CLIENTS)
         }
         val floor = when (layer.depth) {
             1 -> Blocks.DEEPSLATE_TILES
@@ -87,6 +102,7 @@ object AbyssStructures {
         for (side in listOf(-1, 1)) {
             for (z in 0..3) for (y in 2..4) if ((z + y) % 2 == 0) put(side * 13, y, z, ore)
             val pos = center.offset(side * 11, 1, 2)
+            if (isProtected(pos)) continue
             level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL)
             val chest = level.getBlockEntity(pos) as? ChestBlockEntity
             if (chest != null) {

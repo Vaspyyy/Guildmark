@@ -114,8 +114,13 @@ object AbyssSim {
         AbyssStructures.carveStronghold(level, vaultCenter, layer)
         AbyssHazards.registerActiveVault(vaultCenter, layerNum)
 
-        // The return Abyss Lift is set into the landing hall's floor; the player arrives standing beside it
-        val returnPos = vaultCenter.offset(AbyssStructures.ENTRY_LIFT_OFFSET)
+        // Legacy Slice-5 vaults placed their return lift at z = -7; preserve that landing when present
+        val legacyReturn = vaultCenter.offset(0, 0, -7)
+        val returnPos = if (level.getBlockState(legacyReturn).`is`(IndustryRegistry.ABYSS_LIFT.get())) {
+            legacyReturn
+        } else {
+            vaultCenter.offset(AbyssStructures.ENTRY_LIFT_OFFSET)
+        }
         if (!level.getBlockState(returnPos).`is`(IndustryRegistry.ABYSS_LIFT.get())) {
             level.setBlock(returnPos, IndustryRegistry.ABYSS_LIFT.get().defaultBlockState(), Block.UPDATE_ALL)
         }
@@ -131,9 +136,24 @@ object AbyssSim {
         level.playSound(null, entry, SoundEvents.PORTAL_TRAVEL, SoundSource.BLOCKS, 0.7f, 0.75f)
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, entry.x + 0.5, entry.y + 1.0, entry.z + 0.5, 25, 1.5, 0.8, 1.5, 0.04)
 
-        // If no FOB is garrisoned on this layer yet, wake the Layer Guardians & the Layer Warden in the arena
+        // If no FOB is garrisoned on this layer yet, wake the Layer Guardians & Warden only if no encounter is already alive
         if (fob == null) {
-            spawnLayerEncounter(level, vaultCenter.offset(AbyssStructures.BOSS_SPAWN_OFFSET), layer)
+            val vaultBox = net.minecraft.world.phys.AABB(vaultCenter).inflate(22.0, 12.0, 22.0)
+            val alreadyActive = level.getEntitiesOfClass(
+                io.github.vaspyyy.guildmark.entity.AbyssWardenEntity::class.java,
+                vaultBox,
+            ) { it.isAlive }.isNotEmpty() || level.getEntitiesOfClass(
+                LivingEntity::class.java,
+                vaultBox,
+            ) { it.isAlive && it is net.minecraft.world.entity.monster.Enemy }.size >= 2
+            if (!alreadyActive) {
+                val bossOrigin = if (returnPos == legacyReturn) {
+                    vaultCenter.offset(0, 1, 2)
+                } else {
+                    vaultCenter.offset(AbyssStructures.BOSS_SPAWN_OFFSET)
+                }
+                spawnLayerEncounter(level, bossOrigin, layer)
+            }
             return CivicLegitimacy.Verdict(
                 true,
                 Component.translatable("message.guildmark.abyss.entered_hostile", layerNum, layer.label),
