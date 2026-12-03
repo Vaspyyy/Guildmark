@@ -6,6 +6,7 @@ import io.github.vaspyyy.guildmark.empire.CivicLegitimacy
 import io.github.vaspyyy.guildmark.empire.Empire
 import io.github.vaspyyy.guildmark.empire.Empires
 import io.github.vaspyyy.guildmark.empire.PlotRole
+import io.github.vaspyyy.guildmark.entity.EmpireEntities
 import io.github.vaspyyy.guildmark.industry.IndustryRegistry
 import io.github.vaspyyy.guildmark.industry.RailNetworkData
 import io.github.vaspyyy.guildmark.registry.ModEntities
@@ -38,6 +39,7 @@ import net.neoforged.bus.api.EventPriority
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent
 import net.neoforged.neoforge.event.level.ExplosionEvent
+import net.neoforged.neoforge.event.server.ServerStoppedEvent
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import java.util.UUID
 
@@ -65,6 +67,22 @@ object WarSim {
         bus.addListener(LivingDeathEvent::class.java, ::onEntityDeath)
         // Capture explosion scars BEFORE blocks are removed (after Homestead/Plot protection runs)
         bus.addListener(EventPriority.LOW, ExplosionEvent.Detonate::class.java, ::onCityExplosion)
+        bus.addListener(ServerStoppedEvent::class.java) { _ -> clearRuntime() }
+    }
+
+    /** Forgets every live battle and hides every Marshal bossbar (the server stopped; a new world starts clean). */
+    private fun clearRuntime() {
+        for (bar in marshalBars.values) bar.removeAllPlayers()
+        marshalBars.clear()
+        liveEnemies.clear()
+    }
+
+    /** Null when [player] may act for [city] (its founder, or creative), otherwise the refusal. */
+    private fun founderRefusal(player: ServerPlayer, city: CharterCity?): CivicLegitimacy.Verdict? = when {
+        player.isCreative -> null
+        city == null -> CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_in_city"))
+        city.founder != player.uuid -> CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_founder", city.name))
+        else -> null
     }
 
     /** Computes supply readiness (50..150%) for [city] from granaries, smithies, and rail links. */
@@ -85,6 +103,7 @@ object WarSim {
         val empires = Empires.peek(level)
         val city = empires?.at(player.blockPosition()) ?: empires?.ownedBy(player.uuid)?.firstOrNull()
             ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_in_city"))
+        founderRefusal(player, city)?.let { return it }
         val dip = DiplomacyData.get(level)
         val power = dip.of(doctrine)
         if (power.stance == DiplomaticStance.AT_WAR) {
@@ -108,6 +127,11 @@ object WarSim {
         if (power.stance != DiplomaticStance.AT_WAR) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.war.not_at_war", power.displayName))
         }
+        // Peace is signed by the founder of the city waging the campaign (or, with none on record, the player's own city)
+        val empires = Empires.peek(level)
+        val campCity = WarData.peek(level)?.campaignAgainst(doctrine)?.let { empires?.byId(it.cityId) }
+        val city = campCity ?: empires?.at(player.blockPosition()) ?: empires?.ownedBy(player.uuid)?.firstOrNull()
+        founderRefusal(player, city)?.let { return it }
         power.stance = DiplomaticStance.RIVALRY
         power.relation = (power.relation + 20).coerceAtMost(0)
         dip.changed()
@@ -147,6 +171,7 @@ object WarSim {
         val war = WarData.get(level)
         val camp = war.campaignAgainst(doctrine)
             ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.war.no_campaign", doctrine.guild.displayName))
+        founderRefusal(player, Empires.peek(level)?.byId(camp.cityId))?.let { return it }
         if (camp.liveWaveActive && liveEnemies.values.any { it == camp.id }) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.war.wave_active"))
         }
@@ -164,12 +189,8 @@ object WarSim {
         }
         if (war.regimentsOf(camp.cityId).any { it.kind == RegimentKind.WARD_KNIGHTS }) {
             surfaceNear(level, origin, -4, 3)?.let { p ->
-                val golem = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.EVENT)
-                if (golem != null) {
-                    golem.snapTo(p.x + 0.5, p.y.toDouble(), p.z + 0.5, 0f, 0f)
-                    golem.addEffect(MobEffectInstance(MobEffects.STRENGTH, 2400, 0))
-                    level.addFreshEntity(golem)
-                }
+                // A Consecrated Ward-Golem marches with the Ward-Knights (spawnWardGolem adds it to the world itself)
+                EmpireEntities.spawnWardGolem(level, p, null)?.addEffect(MobEffectInstance(MobEffects.STRENGTH, 2400, 0))
             }
         }
 
@@ -180,6 +201,20 @@ object WarSim {
             val dx = (kotlin.math.cos(angle) * 16.0).toInt()
             val dz = (kotlin.math.sin(angle) * 16.0).toInt()
             val at = surfaceNear(level, origin, dx, dz) ?: continue
+            if (i == 0) {
+                // The rival power's bespoke Marshal leads the wave; this system keeps its bossbar and the wave's reward
+                EmpireEntities.spawnRivalMarshal(level, at, doctrine, "${doctrine.guild.displayName} Marshal")?.let {
+                    marshalBars[it.uuid] = ServerBossEvent(
+                        UUID.randomUUID(),
+                        Component.translatable("bossbar.guildmark.empire.war_assault", doctrine.guild.displayName),
+                        BossEvent.BossBarColor.RED,
+                        BossEvent.BossBarOverlay.NOTCHED_10,
+                    )
+                    liveEnemies[it.uuid] = camp.id
+                    spawned++
+                }
+                continue
+            }
             val mob: LivingEntity? = when (doctrine) {
                 RivalDoctrine.ASHEN_CROWS -> ModEntities.HOLLOW_SOLDIER.get().create(level, EntitySpawnReason.EVENT)
                 RivalDoctrine.IRON_HOUNDS -> if (i % 2 == 0) EntityTypes.VINDICATOR.create(level, EntitySpawnReason.EVENT)
@@ -190,18 +225,6 @@ object WarSim {
             }
             if (mob != null) {
                 mob.snapTo(at.x + 0.5, at.y.toDouble(), at.z + 0.5, level.random.nextFloat() * 360f, 0f)
-                if (i == 0) {
-                    mob.customName = Component.literal("${doctrine.guild.displayName} Marshal").withStyle(ChatFormatting.RED)
-                    mob.isCustomNameVisible = true
-                    mob.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 3600, 0))
-                    mob.addEffect(MobEffectInstance(MobEffects.STRENGTH, 3600, 0))
-                    marshalBars[mob.uuid] = ServerBossEvent(
-                        UUID.randomUUID(),
-                        Component.translatable("bossbar.guildmark.empire.war_assault", doctrine.guild.displayName),
-                        BossEvent.BossBarColor.RED,
-                        BossEvent.BossBarOverlay.NOTCHED_10,
-                    )
-                }
                 level.addFreshEntity(mob)
                 liveEnemies[mob.uuid] = camp.id
                 spawned++

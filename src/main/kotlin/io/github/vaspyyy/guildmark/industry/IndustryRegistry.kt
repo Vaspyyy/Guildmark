@@ -43,7 +43,7 @@ object IndustryRegistry {
         "foundry_core",
         ::FoundryCoreBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.METAL).strength(4.0f, 8.0f).sound(SoundType.METAL).lightLevel { 10 }
+            it.mapColor(MapColor.METAL).strength(4.0f, 8.0f).sound(SoundType.METAL).lightLevel { 10 }.noOcclusion()
         },
     )
     val FOUNDRY_CORE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("foundry_core", FOUNDRY_CORE)
@@ -52,7 +52,7 @@ object IndustryRegistry {
         "power_axle",
         ::Block,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD)
+            it.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion()
         },
     )
     val POWER_AXLE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("power_axle", POWER_AXLE)
@@ -61,7 +61,7 @@ object IndustryRegistry {
         "ward_pylon",
         ::WardPylonBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.STONE).strength(3.5f, 8.0f).sound(SoundType.STONE).lightLevel { 12 }
+            it.mapColor(MapColor.STONE).strength(3.5f, 8.0f).sound(SoundType.STONE).lightLevel { 12 }.noOcclusion()
         },
     )
     val WARD_PYLON_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("ward_pylon", WARD_PYLON)
@@ -70,7 +70,7 @@ object IndustryRegistry {
         "ley_tap",
         ::LeyTapBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.COLOR_PURPLE).strength(4.0f, 9.0f).sound(SoundType.AMETHYST).lightLevel { 11 }
+            it.mapColor(MapColor.COLOR_PURPLE).strength(4.0f, 9.0f).sound(SoundType.AMETHYST).lightLevel { 11 }.noOcclusion()
         },
     )
     val LEY_TAP_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("ley_tap", LEY_TAP)
@@ -88,7 +88,7 @@ object IndustryRegistry {
         "war_table",
         ::WarTableBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.WOOD).strength(3.0f, 6.0f).sound(SoundType.WOOD)
+            it.mapColor(MapColor.WOOD).strength(3.0f, 6.0f).sound(SoundType.WOOD).noOcclusion()
         },
     )
     val WAR_TABLE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("war_table", WAR_TABLE)
@@ -97,7 +97,7 @@ object IndustryRegistry {
         "sky_dock",
         ::SkyDockBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.METAL).strength(4.0f, 9.0f).sound(SoundType.METAL).lightLevel { 12 }
+            it.mapColor(MapColor.METAL).strength(4.0f, 9.0f).sound(SoundType.METAL).lightLevel { 12 }.noOcclusion()
         },
     )
     val SKY_DOCK_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("sky_dock", SKY_DOCK)
@@ -106,7 +106,7 @@ object IndustryRegistry {
         "golem_assembler",
         ::GolemAssemblerBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.METAL).strength(4.5f, 10.0f).sound(SoundType.ANVIL).lightLevel { 9 }
+            it.mapColor(MapColor.METAL).strength(4.5f, 10.0f).sound(SoundType.ANVIL).lightLevel { 9 }.noOcclusion()
         },
     )
     val GOLEM_ASSEMBLER_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("golem_assembler", GOLEM_ASSEMBLER)
@@ -115,7 +115,7 @@ object IndustryRegistry {
         "abyss_lift",
         ::AbyssLiftBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.DEEPSLATE).strength(5.0f, 12.0f).sound(SoundType.DEEPSLATE).lightLevel { 10 }
+            it.mapColor(MapColor.DEEPSLATE).strength(5.0f, 12.0f).sound(SoundType.DEEPSLATE).lightLevel { 10 }.noOcclusion()
         },
     )
     val ABYSS_LIFT_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("abyss_lift", ABYSS_LIFT)
@@ -124,7 +124,7 @@ object IndustryRegistry {
         "aether_reactor",
         ::AetherReactorBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.GOLD).strength(5.0f, 14.0f).sound(SoundType.AMETHYST).lightLevel { 15 }
+            it.mapColor(MapColor.GOLD).strength(5.0f, 14.0f).sound(SoundType.AMETHYST).lightLevel { 15 }.noOcclusion()
         },
     )
     val AETHER_REACTOR_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("aether_reactor", AETHER_REACTOR)
@@ -133,7 +133,7 @@ object IndustryRegistry {
         "rift_gate",
         ::RiftGateBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.COLOR_PURPLE).strength(6.0f, 16.0f).sound(SoundType.AMETHYST).lightLevel { 14 }
+            it.mapColor(MapColor.COLOR_PURPLE).strength(6.0f, 16.0f).sound(SoundType.AMETHYST).lightLevel { 14 }.noOcclusion()
         },
     )
     val RIFT_GATE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("rift_gate", RIFT_GATE)
@@ -142,7 +142,7 @@ object IndustryRegistry {
         "wonder_plinth",
         ::WonderPlinthBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.GOLD).strength(6.0f, 20.0f).sound(SoundType.STONE).lightLevel { 15 }
+            it.mapColor(MapColor.GOLD).strength(6.0f, 20.0f).sound(SoundType.STONE).lightLevel { 15 }.noOcclusion()
         },
     )
     val WONDER_PLINTH_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem("wonder_plinth", WONDER_PLINTH)

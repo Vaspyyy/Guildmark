@@ -6,7 +6,11 @@ import io.github.vaspyyy.guildmark.block.VillageBoards
 import io.github.vaspyyy.guildmark.empire.CivicLegitimacy
 import io.github.vaspyyy.guildmark.empire.Empire
 import io.github.vaspyyy.guildmark.empire.Empires
+import io.github.vaspyyy.guildmark.empire.EmpireHudSync
+import io.github.vaspyyy.guildmark.empire.EmpireSoundCues
 import io.github.vaspyyy.guildmark.empire.Era
+import io.github.vaspyyy.guildmark.entity.EmpireEntities
+import io.github.vaspyyy.guildmark.entity.RiftArchonEntity
 import io.github.vaspyyy.guildmark.industry.IndustryRegistry
 import io.github.vaspyyy.guildmark.registry.ModEntities
 import io.github.vaspyyy.guildmark.war.DiplomacyData
@@ -26,14 +30,15 @@ import net.minecraft.world.BossEvent
 import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EntitySpawnReason
-import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.levelgen.Heightmap
+import net.minecraft.world.phys.AABB
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent
+import net.neoforged.neoforge.event.server.ServerStoppedEvent
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import java.util.UUID
 
@@ -59,17 +64,41 @@ object WonderSim {
         BossEvent.BossBarOverlay.NOTCHED_10,
     ).apply { isVisible = false }
 
+    /** Seconds between two Ward-Golem rallies, per player (the console and /empire crisis rally share it). */
+    const val RALLY_COOLDOWN_SECONDS = 30
+
+    /** No two World-Wonders may be anchored closer than this (horizontal blocks): their blueprints would overlap. */
+    const val WONDER_SPACING = 28
+
+    /** Game time of each player's last successful rally (runtime). */
+    private val lastRally = HashMap<UUID, Long>()
+
+    /** Server ticks the crisis has been loaded with nothing tracked fighting for it (re-spawn guard, runtime). */
+    private var crisisIdleTicks = 0
+
     fun register() {
         val bus = NeoForge.EVENT_BUS
         bus.addListener(ServerTickEvent.Post::class.java) { tick(it.server) }
         bus.addListener(LivingDeathEvent::class.java, ::onEntityDeath)
+        bus.addListener(ServerStoppedEvent::class.java) { _ -> clearRuntime() }
     }
 
-    /** Commissions a new Era V World-Wonder centered on [anchor]. */
+    /** Forgets the crisis' tracked mobs, the rally cooldowns and hides the crisis bossbar (the server stopped). */
+    private fun clearRuntime() {
+        activeArchons.clear()
+        crisisMobs.clear()
+        lastRally.clear()
+        crisisIdleTicks = 0
+        crisisBar.removeAllPlayers()
+        crisisBar.isVisible = false
+    }
+
+    /** Commissions a new Era V World-Wonder centered on [anchor], which must stand inside the city that pays for it. */
     fun commissionWonder(level: ServerLevel, player: ServerPlayer, anchor: BlockPos, kind: WonderKind): CivicLegitimacy.Verdict {
         val data = WonderData.get(level)
         val empires = Empires.peek(level)
-        val city = empires?.at(anchor) ?: empires?.ownedBy(player.uuid)?.firstOrNull()
+        // No fallback to the player's own city: a Wonder raised outside its city would build over other people's land
+        val city = empires?.at(anchor)
             ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_in_city"))
 
         if (city.founder != player.uuid && !player.isCreative) {
@@ -77,6 +106,17 @@ object WonderSim {
         }
         if (data.wonders.any { it.anchor == anchor }) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.wonder.already_at_plinth"))
+        }
+        val crowded = data.wonders.firstOrNull {
+            val dx = (it.anchor.x - anchor.x).toLong()
+            val dz = (it.anchor.z - anchor.z).toLong()
+            dx * dx + dz * dz < WONDER_SPACING.toLong() * WONDER_SPACING
+        }
+        if (crowded != null) {
+            return CivicLegitimacy.Verdict(
+                false,
+                Component.translatable("message.guildmark.wonder.too_close", crowded.kind.label, WONDER_SPACING),
+            )
         }
         if (data.wonders.any { it.kind == kind && !it.completed }) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.wonder.already_building", kind.label))
@@ -87,7 +127,7 @@ object WonderSim {
 
         if (!player.isCreative) {
             city.treasury -= kind.costMarks
-            empires?.changed()
+            empires.changed()
         }
         val steps = WonderBlueprints.stepsFor(kind)
         data.addWonder(kind, city.id, city.name, anchor, steps.size, VillageBoards.day(level))
@@ -155,16 +195,29 @@ object WonderSim {
             p.sendSystemMessage(msg)
             p.playSound(SoundEvents.WITHER_SPAWN, 0.75f, 0.7f)
         }
+        crisisIdleTicks = 0
         spawnCrisisWave(level, targetPos, 1)
+        EmpireSoundCues.playCrisisHorn(level, targetPos)
+        EmpireHudSync.sendImmediateCity(level, city.id)
         return CivicLegitimacy.Verdict(true, msg)
     }
 
-    /** Rallies allied Civic Ward-Golems around the player during an active Convergence Crisis. */
+    /** Rallies allied Civic Ward-Golems around the player during an active Convergence Crisis, once per 30 seconds. */
     fun rallyDefenders(level: ServerLevel, player: ServerPlayer): CivicLegitimacy.Verdict {
         val data = WonderData.peek(level)
         if (data == null || !data.crisis.active) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.wonder.crisis.none"))
         }
+        val now = level.gameTime
+        val last = lastRally[player.uuid]
+        val waitTicks = if (last == null || now < last) 0L else RALLY_COOLDOWN_SECONDS * 20L - (now - last)
+        if (waitTicks > 0L) {
+            return CivicLegitimacy.Verdict(
+                false,
+                Component.translatable("gui.guildmark.machine.wonder.rally_cooldown", (waitTicks + 19L) / 20L),
+            )
+        }
+        lastRally[player.uuid] = now
         val pos = player.blockPosition()
         var spawned = 0
         for (i in 0 until 2) {
@@ -172,14 +225,10 @@ object WonderSim {
             val sx = pos.x + (kotlin.math.cos(angle) * 4.0).toInt()
             val sz = pos.z + (kotlin.math.sin(angle) * 4.0).toInt()
             val sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz)
-            val golem = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.EVENT) ?: continue
-            golem.setPos(sx + 0.5, sy.toDouble(), sz + 0.5)
-            golem.setPlayerCreated(true)
-            golem.customName = Component.translatable("entity.guildmark.ward_golem", data.crisis.targetCityName).withStyle(ChatFormatting.GOLD)
-            golem.isCustomNameVisible = true
+            // spawnWardGolem adds the golem to the world itself
+            val golem = EmpireEntities.spawnWardGolem(level, BlockPos(sx, sy, sz), data.crisis.targetCityName) ?: continue
             golem.addEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 240, 1))
             golem.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 240, 1))
-            level.addFreshEntity(golem)
             spawned++
         }
         player.addEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 60, 1))
@@ -212,6 +261,52 @@ object WonderSim {
         if (server.tickCount % 10 == 5) {
             syncCrisisBossbar(level, data)
         }
+
+        // 5. Keep an active crisis winnable: after a restart (or its mobs despawning) nothing is tracked any more
+        if (server.tickCount % 20 == 11) {
+            recoverCrisis(level, data)
+        }
+    }
+
+    /**
+     * An active crisis with no tracked Archon or vanguard left (the runtime sets are empty after a restart, and a mob
+     * may despawn or be removed) would never end. Once its target has been loaded with nothing tracked for over 100
+     * ticks, this adopts an Archon still standing within 64 blocks, or sends the current phase's wave again.
+     */
+    private fun recoverCrisis(level: ServerLevel, data: WonderData) {
+        val c = data.crisis
+        if (!c.active || !level.isLoaded(c.targetPos) || !entitiesLoadedAround(level, c.targetPos)) {
+            crisisIdleTicks = 0
+            return
+        }
+        // Forget tracked mobs that are gone (dead, despawned or removed), so the sets can empty. The battlefield's
+        // entities are loaded here, so a mob not found really is gone rather than waiting in an unloaded chunk.
+        activeArchons.removeIf { (level.getEntity(it) as? LivingEntity)?.isAlive != true }
+        crisisMobs.removeIf { (level.getEntity(it) as? LivingEntity)?.isAlive != true }
+        if (activeArchons.isNotEmpty() || crisisMobs.isNotEmpty()) {
+            crisisIdleTicks = 0
+            return
+        }
+        crisisIdleTicks += 20
+        if (crisisIdleTicks <= 100) return
+        crisisIdleTicks = 0
+
+        val archons = level.getEntitiesOfClass(RiftArchonEntity::class.java, AABB(c.targetPos).inflate(64.0)) { it.isAlive }
+        if (c.phase >= 3 && archons.isNotEmpty()) {
+            archons.forEach { activeArchons.add(it.uuid) }
+            return
+        }
+        spawnCrisisWave(level, c.targetPos, c.phase.coerceIn(1, 3))
+    }
+
+    /** Whether the entities of every chunk within two chunks of [pos] (the crisis battlefield) are loaded. */
+    private fun entitiesLoadedAround(level: ServerLevel, pos: BlockPos): Boolean {
+        val cx = pos.x shr 4
+        val cz = pos.z shr 4
+        for (dx in -2..2) for (dz in -2..2) {
+            if (!level.areEntitiesLoaded(ChunkPos.pack(cx + dx, cz + dz))) return false
+        }
+        return true
     }
 
     private fun syncCrisisBossbar(level: ServerLevel, data: WonderData) {
@@ -248,10 +343,13 @@ object WonderSim {
             wonder.totalBlocks = steps.size
             val budget = 14
             var placed = 0
+            val empires = Empires.peek(level)
             while (wonder.cursor < steps.size && placed < budget) {
                 val step = steps[wonder.cursor++]
                 val pos = wonder.anchor.offset(step.offset)
-                if (pos.y < level.maxY - 2 && pos.y > level.minY + 2) {
+                // A protected (player-built, recognized) plot is never built over: the Wonder leaves that block alone
+                val protectedPlot = empires?.at(pos)?.protectedPlotAt(pos) != null
+                if (!protectedPlot && pos.y < level.maxY - 2 && pos.y > level.minY + 2) {
                     level.setBlock(pos, step.state, Block.UPDATE_ALL)
                     if (placed % 4 == 0) {
                         level.sendParticles(
@@ -307,6 +405,8 @@ object WonderSim {
         for (p in level.server.playerList.players) {
             p.sendSystemMessage(msg)
         }
+        EmpireSoundCues.playWonderComplete(level, wonder.anchor)
+        EmpireHudSync.sendImmediateCity(level, wonder.cityId)
     }
 
     private fun tickDailyGridAndRifts(level: ServerLevel, data: WonderData) {
@@ -422,18 +522,9 @@ object WonderSim {
             val sx = center.x + 12
             val sz = center.z
             val sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz)
-            val boss = ModEntities.GLIMMER_HOLLOW.get().create(level, EntitySpawnReason.EVENT)
-            if (boss != null) {
-                boss.setPos(sx + 0.5, sy.toDouble(), sz + 0.5)
-                boss.customName = Component.translatable("entity.guildmark.rift_archon").withStyle(ChatFormatting.DARK_PURPLE)
-                boss.isCustomNameVisible = true
-                boss.getAttribute(Attributes.MAX_HEALTH)?.baseValue = 220.0
-                boss.health = 220f
-                boss.addEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 900, 2))
-                boss.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 900, 1))
-                boss.addEffect(MobEffectInstance(MobEffects.GLOWING, 20 * 900, 0, false, false))
-                level.addFreshEntity(boss)
-                activeArchons.add(boss.uuid)
+            // The bespoke Archon of the Fractured Rift (spawnRiftArchon adds it to the world; this system keeps its bar)
+            EmpireEntities.spawnRiftArchon(level, BlockPos(sx, sy, sz))?.let {
+                activeArchons.add(it.uuid)
                 val bossMsg = Component.translatable("message.guildmark.wonder.crisis.archon_arrived").withStyle(ChatFormatting.DARK_PURPLE)
                 for (p in level.server.playerList.players) p.sendSystemMessage(bossMsg)
             }
@@ -446,7 +537,11 @@ object WonderSim {
         val data = WonderData.peek(level) ?: return
         if (!data.crisis.active) return
 
-        val wasArchon = activeArchons.remove(victim.uuid)
+        // An Archon counts even untracked (after a restart), as long as it falls in the final phase near the crisis
+        val wasArchon = activeArchons.remove(victim.uuid) || (
+            victim is RiftArchonEntity && data.crisis.phase >= 3 &&
+                victim.blockPosition().distSqr(data.crisis.targetPos) <= 160.0 * 160.0
+            )
         val wasVanguard = crisisMobs.remove(victim.uuid)
         if (!wasArchon && !wasVanguard) return
 
@@ -481,6 +576,8 @@ object WonderSim {
         data.crisis.progress = 100
         data.crisis.victories += 1
         data.changed()
+        activeArchons.clear()
+        crisisIdleTicks = 0
 
         // Calm regional Aether-Strain into golden harmony
         AetherData.peek(level)?.addStrain(targetPos, -100.0)

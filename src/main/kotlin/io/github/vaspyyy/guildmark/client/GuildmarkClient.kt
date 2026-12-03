@@ -190,6 +190,10 @@ class GuildmarkClient(modBus: IEventBus, container: ModContainer) {
         io.github.vaspyyy.guildmark.client.atlas.TaleBanner.register(modBus)
         // Empire & Magitech: survival item tooltips and 3D Ward Pylon, Ley-Tap sky-beam & Foundry renderers
         io.github.vaspyyy.guildmark.client.empire.EmpireClient.register(modBus)
+        io.github.vaspyyy.guildmark.client.empire.EmpireAtmosphereHud.register(modBus)
+        io.github.vaspyyy.guildmark.client.empire.MachineGuiClient.register()
+        io.github.vaspyyy.guildmark.client.entity.EmpireEntityClient.register(modBus)
+        io.github.vaspyyy.guildmark.client.vehicle.EmpireVehicleClient.register(modBus)
         HdPack.register(modBus)
         modBus.addListener(RegisterRenderStateModifiersEvent::class.java) { event ->
             event.registerAvatarEntityModifier(CombatAnimator.AVATAR)

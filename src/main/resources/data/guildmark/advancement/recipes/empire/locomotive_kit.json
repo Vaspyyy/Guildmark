@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_tempered_steel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:tempered_steel"
+          }
+        ]
+      }
+    },
+    "has_ward_alloy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "guildmark:ward_alloy"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "guildmark:locomotive_kit"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_tempered_steel",
+      "has_ward_alloy",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "guildmark:locomotive_kit"
+    ]
+  }
+}

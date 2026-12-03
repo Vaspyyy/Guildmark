@@ -1,0 +1,9 @@
+{
+  "gui.guildmark.empire.advance_era": "Advance to %1$s (%2$s Marks)",
+  "gui.guildmark.empire.advance_era.max": "Final Era reached",
+  "gui.guildmark.empire.advance_era.tip": "Advance the city to %1$s. Costs %2$s Marks from the treasury.",
+  "gui.guildmark.empire.advance_era.tip_foundry": "Advance the city to the Foundry Era. Needs at least %1$s tier, a recognized Smithy in the city or 4 Tempered Steel in your pack, and %2$s Marks in the treasury.",
+  "message.guildmark.vehicle.need_kit": "You need an Airship Kit in your pack to launch an airship from the Sky-Dock.",
+  "message.guildmark.industry.rail.already_linked": "%1$s and %2$s are already joined by a freight line.",
+  "message.guildmark.wonder.too_close": "Too close to the %1$s: World-Wonders must stand at least %2$s blocks apart."
+}

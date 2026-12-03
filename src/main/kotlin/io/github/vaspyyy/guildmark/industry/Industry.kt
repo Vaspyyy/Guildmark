@@ -13,7 +13,12 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 object Industry {
     fun register(modBus: IEventBus) {
         IndustryRegistry.register(modBus)
+        io.github.vaspyyy.guildmark.vehicle.EmpireVehicles.register(modBus)
+        io.github.vaspyyy.guildmark.entity.EmpireEntities.register(modBus)
         modBus.addListener(RegisterPayloadHandlersEvent::class.java, WarPayloads::register)
+        modBus.addListener(RegisterPayloadHandlersEvent::class.java, io.github.vaspyyy.guildmark.empire.MachinePayloads::register)
+        modBus.addListener(RegisterPayloadHandlersEvent::class.java, io.github.vaspyyy.guildmark.empire.EmpireHudSync::registerPayloads)
+        io.github.vaspyyy.guildmark.empire.EmpireHudSync.registerTicks()
         AetherSim.register()
         RailSim.register()
         SkySim.register()

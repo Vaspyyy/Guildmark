@@ -174,8 +174,9 @@ object RailSim {
             val boostB = if (level.isLoaded(b.pos) && isLeyBoosted(level, b.pos)) 1.5 else 1.0
             val payout = (line.dailyFreightMarks * maxOf(boostA, boostB)).roundToInt()
 
+            // Each city on the route is paid once: a line with both termini in one city pays that city a single fare
             empires.byId(a.cityId)?.let { it.treasury += payout }
-            empires.byId(b.cityId)?.let { it.treasury += payout }
+            if (b.cityId != a.cityId) empires.byId(b.cityId)?.let { it.treasury += payout }
             line.totalRuns++
             line.lastRunDay = today
             dirty = true
@@ -205,6 +206,17 @@ object RailSim {
             ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.industry.rail.unknown", targetName))
         if (dest.id == here.id) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.industry.rail.same"))
+        }
+        // Only the founder of the city this terminus stands in (or a creative player) may lay its freight lines
+        val city = Empires.peek(level)?.byId(here.cityId)
+        if (city != null && city.founder != player.uuid && !player.isCreative) {
+            return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_founder", city.name))
+        }
+        val duplicate = rail.lines.any {
+            (it.fromStationId == here.id && it.toStationId == dest.id) || (it.fromStationId == dest.id && it.toStationId == here.id)
+        }
+        if (duplicate) {
+            return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.industry.rail.already_linked", here.name, dest.name))
         }
         val dist = hypot((here.pos.x - dest.pos.x).toDouble(), (here.pos.z - dest.pos.z).toDouble()).roundToInt()
         val dailyMarks = (10 + dist / 45).coerceIn(10, 60)

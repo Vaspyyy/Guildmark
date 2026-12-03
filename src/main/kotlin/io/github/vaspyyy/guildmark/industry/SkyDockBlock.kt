@@ -7,6 +7,7 @@ import io.github.vaspyyy.guildmark.block.VillageBoards
 import io.github.vaspyyy.guildmark.empire.CivicLegitimacy
 import io.github.vaspyyy.guildmark.empire.Empire
 import io.github.vaspyyy.guildmark.empire.Empires
+import io.github.vaspyyy.guildmark.empire.MachinePayloads
 import io.github.vaspyyy.guildmark.village.live.keptField
 import io.github.vaspyyy.guildmark.village.live.keptList
 import net.minecraft.ChatFormatting
@@ -162,12 +163,14 @@ object SkySim {
             dirty = true
         }
 
-        // 2. Returning Outer-Sea Frontier Airship Expeditions
+        // 2. Returning Outer-Sea Frontier Airship Expeditions. One stays moored until its owner is online, so a player
+        // who is away never loses the spoils; the treasury payout is made once, together with the delivery.
         val returned = sky.expeditions.filter { today >= it.returnDay }.toList()
         for (exp in returned) {
+            val owner = level.server.playerList.getPlayer(exp.owner) ?: continue
             sky.expeditions.remove(exp)
             dirty = true
-            deliverFrontierSpoils(level, exp)
+            deliverFrontierSpoils(level, exp, owner)
         }
 
         if (dirty) sky.changed()
@@ -184,6 +187,9 @@ object SkySim {
         val empires = Empires.peek(level)
         val city = empires?.at(player.blockPosition()) ?: empires?.ownedBy(player.uuid)?.firstOrNull()
             ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_in_city"))
+        if (city.founder != player.uuid && !player.isCreative) {
+            return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_founder", city.name))
+        }
         if (!player.isCreative && city.treasury < cost) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.treasury_short", city.treasury))
         }
@@ -200,14 +206,13 @@ object SkySim {
         )
     }
 
-    private fun deliverFrontierSpoils(level: ServerLevel, exp: FrontierExpRec) {
+    private fun deliverFrontierSpoils(level: ServerLevel, exp: FrontierExpRec, player: ServerPlayer) {
         val empires = Empires.peek(level)
         val marksGain = 80 * exp.tier
         empires?.byId(exp.cityId)?.let {
             it.treasury += marksGain
             empires.changed()
         }
-        val player = level.server.playerList.getPlayer(exp.owner) ?: return
         player.inventory.placeItemBackInInventory(ItemStack(IndustryRegistry.DEEP_IRON.get(), 2 * exp.tier), Prediction.SERVER_ONLY)
         if (exp.tier >= 2) {
             player.inventory.placeItemBackInInventory(ItemStack(IndustryRegistry.VOIDSTONE.get(), exp.tier), Prediction.SERVER_ONLY)
@@ -272,14 +277,8 @@ class SkyDockBlock(properties: Properties) : Block(properties) {
         hit: BlockHitResult,
     ): InteractionResult {
         if (level !is ServerLevel || player !is ServerPlayer) return InteractionResult.SUCCESS
-        val sky = SkyNetworkData.get(level)
-        val port = sky.portAt(pos) ?: sky.addPort("SkyPort-${sky.nextPortId}", Empires.cityAt(level, pos)?.id ?: -1, pos)
-        if (player.isShiftKeyDown) {
-            val v = SkySim.dispatchFrontier(level, player, 1)
-            player.sendSystemMessage(v.message.copy().withStyle(if (v.ok) ChatFormatting.AQUA else ChatFormatting.RED))
-            return InteractionResult.SUCCESS
-        }
-        SkySim.boardAirship(level, player, port)
+        // The Sky-Dock terminal (registers this port if needed): routes, Frontier expeditions and airship launch
+        MachinePayloads.openSkyDock(player, pos)
         return InteractionResult.SUCCESS
     }
 

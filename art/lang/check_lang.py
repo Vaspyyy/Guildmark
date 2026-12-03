@@ -105,6 +105,9 @@ PREFIXES = {
         "wonder.guildmark.", "message.guildmark.wonder.",
         "tooltip.guildmark.empire.", "bossbar.guildmark.empire.",
         "advancements.guildmark.empire_", "handbook.guildmark.page2",
+        "hud.guildmark.empire.", "gui.guildmark.machine.", "entity.guildmark.rival_marshal", "entity.guildmark.ward_golem.of",
+        "entity.guildmark.airship", "entity.guildmark.steam_locomotive", "item.guildmark.airship_kit",
+        "item.guildmark.locomotive_kit", "message.guildmark.vehicle.",
     ),
 }
 

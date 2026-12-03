@@ -22,6 +22,8 @@ import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.PI
 
 class MagitechRenderState : BlockEntityRenderState() {
     var time: Float = 0f
@@ -115,6 +117,25 @@ private object MagitechFx {
         poseStack.popPose()
     }
 
+    /** Segmented, double-sided orbital ribbon in a tilted plane. */
+    fun drawRing(poseStack: PoseStack, collector: SubmitNodeCollector, y: Float, spin: Float, tilt: Float, radius: Float, color: Int) {
+        poseStack.pushPose()
+        poseStack.translate(0.5f, y, 0.5f)
+        poseStack.rotateDegrees(Axis.YP, spin)
+        poseStack.rotateDegrees(Axis.XP, tilt)
+        collector.order(1).submitCustomGeometry(poseStack, GLOW_TYPE) { pose, buf ->
+            for (i in 0 until 24) {
+                val a = (i * 2.0 * PI / 24).toFloat()
+                val b = ((i + 0.78) * 2.0 * PI / 24).toFloat()
+                val inner = radius - 0.035f
+                quadDoubleSided(buf, pose,
+                    cos(a)*inner, 0f, sin(a)*inner, cos(a)*radius, 0f, sin(a)*radius,
+                    cos(b)*radius, 0f, sin(b)*radius, cos(b)*inner, 0f, sin(b)*inner, color)
+            }
+        }
+        poseStack.popPose()
+    }
+
     private fun quadDoubleSided(
         buf: VertexConsumer,
         pose: PoseStack.Pose,
@@ -165,6 +186,7 @@ class WardPylonRenderer(@Suppress("UNUSED_PARAMETER") context: BlockEntityRender
         val pulse = 0.85f + 0.15f * sin(t * 0.13f)
         val goldCore = ARGB.color(235, (255 * pulse).toInt(), (222 * pulse).toInt(), (110 * pulse).toInt())
         val halo = ARGB.color(145, (255 * pulse).toInt(), (205 * pulse).toInt(), (85 * pulse).toInt())
+        MagitechFx.drawRing(poseStack, collector, bob, t * 2f, 0f, 0.48f, goldCore)
         MagitechFx.drawCrystal(poseStack, collector, bob, t * 2.2f, 0.24f, 0.36f, goldCore)
         MagitechFx.drawBillboard(poseStack, collector, camera, bob, 0.58f * pulse, halo)
     }
@@ -174,7 +196,7 @@ class WardPylonRenderer(@Suppress("UNUSED_PARAMETER") context: BlockEntityRender
 
 /**
  * Era III Ley-Tap Spire 3D Renderer:
- * Projects a towering 18-block violet-magenta Ley-Line sky-beam upward from every Ley-Tap Spire
+ * Projects a towering 28-block violet-magenta Ley-Line sky-beam upward from every Ley-Tap Spire
  * plus an orbiting arcane crystal focus — unmistakable across your city skyline!
  */
 class LeyTapRenderer(@Suppress("UNUSED_PARAMETER") context: BlockEntityRendererProvider.Context) :
@@ -201,12 +223,15 @@ class LeyTapRenderer(@Suppress("UNUSED_PARAMETER") context: BlockEntityRendererP
         val pulse = 0.82f + 0.18f * sin(t * 0.11f)
         val beamCol = ARGB.color(130, (190 * pulse).toInt(), (95 * pulse).toInt(), (255 * pulse).toInt())
         val coreCol = ARGB.color(230, (225 * pulse).toInt(), (155 * pulse).toInt(), 255)
-        MagitechFx.drawSkyBeam(poseStack, collector, 1.0f, 18.0f, 0.22f * pulse, t * 1.1f, beamCol)
+        MagitechFx.drawSkyBeam(poseStack, collector, 1.0f, 28.0f, 0.30f * pulse, t * 1.1f, beamCol)
+        MagitechFx.drawSkyBeam(poseStack, collector, 1.0f, 28.0f, 0.075f, -t * 0.8f, coreCol)
+        MagitechFx.drawRing(poseStack, collector, bob, t * 2.4f, 35f, 0.52f, coreCol)
+        MagitechFx.drawRing(poseStack, collector, bob, -t * 2.0f, -40f, 0.62f, beamCol)
         MagitechFx.drawCrystal(poseStack, collector, bob, -t * 3.0f, 0.26f, 0.40f, coreCol)
         MagitechFx.drawBillboard(poseStack, collector, camera, bob, 0.65f * pulse, beamCol)
     }
 
-    override fun getRenderBoundingBox(be: LeyTapBlockEntity): AABB = AABB(be.blockPos).expandTowards(0.0, 20.0, 0.0).inflate(1.2)
+    override fun getRenderBoundingBox(be: LeyTapBlockEntity): AABB = AABB(be.blockPos).expandTowards(0.0, 30.0, 0.0).inflate(1.2)
 
     override fun shouldRenderOffScreen(): Boolean = true
 }
@@ -238,6 +263,7 @@ class FoundryCoreRenderer(@Suppress("UNUSED_PARAMETER") context: BlockEntityRend
         val t = state.time + state.seed
         val pulse = 0.80f + 0.20f * sin(t * 0.14f)
         val ember = ARGB.color(160, (255 * pulse).toInt(), (135 * pulse).toInt(), (45 * pulse).toInt())
+        MagitechFx.drawRing(poseStack, collector, 1.28f, t * 3f, 20f, 0.48f, ARGB.color(230, 255, 202, 70))
         MagitechFx.drawBillboard(poseStack, collector, camera, 1.28f, 0.52f * pulse, ember)
     }
 

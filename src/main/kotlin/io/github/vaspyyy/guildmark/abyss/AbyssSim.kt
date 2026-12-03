@@ -1,9 +1,12 @@
 package io.github.vaspyyy.guildmark.abyss
 
 import io.github.vaspyyy.guildmark.block.VillageBoards
+import io.github.vaspyyy.guildmark.empire.CharterCity
 import io.github.vaspyyy.guildmark.empire.CivicLegitimacy
 import io.github.vaspyyy.guildmark.empire.Empire
 import io.github.vaspyyy.guildmark.empire.Empires
+import io.github.vaspyyy.guildmark.entity.AbyssWardenEntity
+import io.github.vaspyyy.guildmark.entity.EmpireEntities
 import io.github.vaspyyy.guildmark.industry.IndustryRegistry
 import io.github.vaspyyy.guildmark.registry.ModEntities
 import net.minecraft.ChatFormatting
@@ -18,23 +21,32 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Prediction
 import net.minecraft.world.BossEvent
-import net.minecraft.world.effect.MobEffectInstance
-import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.levelgen.Heightmap
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent
+import net.neoforged.neoforge.event.server.ServerStoppedEvent
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import java.util.UUID
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
- * Stratified Abyss Vault generator, Layer Boss fights, Garrisoned FOB hoisting, and
- * NPC Expedition Companies (Slice 5).
+ * Stratified Abyss strongholds ([AbyssStructures]), layer hazards ([AbyssHazards]), Layer Warden fights, Garrisoned FOB
+ * hoisting, and NPC Expedition Companies (Slice 5).
  */
 object AbyssSim {
+    /** The Y every layer's stronghold floor sits on. */
+    const val VAULT_Y = -48
+
+    /** Below this Y a player counts as down in the Abyss (the lift console and the ascend fallback agree on it). */
+    const val UNDERGROUND_Y = -20
+
     /** Active Layer Warden boss UUID -> layer depth (runtime). */
     private val activeWardens = HashMap<UUID, Int>()
 
@@ -44,13 +56,45 @@ object AbyssSim {
     /** Remembers each delving player's surface return lift position (runtime). */
     private val returnLift = HashMap<UUID, BlockPos>()
 
+    /** Whether the saved FOB strongholds were handed to [AbyssHazards] since the server started. */
+    private var hazardsPrimed = false
+
     fun register() {
         val bus = NeoForge.EVENT_BUS
         bus.addListener(ServerTickEvent.Post::class.java) { tick(it.server) }
         bus.addListener(LivingDeathEvent::class.java, ::onBossDeath)
+        bus.addListener(ServerStoppedEvent::class.java) { _ -> clearRuntime() }
     }
 
-    /** Carves/enters a physical subterranean Abyss Vault at Y=-48 beneath [liftPos] for [layerNum]. */
+    /** Forgets every runtime map and hides the Warden bossbars (the server stopped; the next world starts clean). */
+    private fun clearRuntime() {
+        for (bar in wardenBars.values) bar.removeAllPlayers()
+        wardenBars.clear()
+        activeWardens.clear()
+        returnLift.clear()
+        hazardsPrimed = false
+        AbyssHazards.clearRuntime()
+    }
+
+    /** The stronghold centre for layer [layerNum] delved from the lift at [liftPos], for a layer with no FOB yet. */
+    fun vaultCenterFor(liftPos: BlockPos, layerNum: Int): BlockPos =
+        BlockPos(liftPos.x + (layerNum - 1) * AbyssStructures.VAULT_STRIDE, VAULT_Y, liftPos.z)
+
+    /** The city whose treasury an Abyss order charges: the one [player] stands in, else their own first city. */
+    private fun cityFor(level: ServerLevel, player: ServerPlayer): CharterCity? {
+        val empires = Empires.peek(level) ?: return null
+        return empires.at(player.blockPosition()) ?: empires.ownedBy(player.uuid).firstOrNull()
+    }
+
+    /** Null when [player] may spend [city]'s treasury (its founder, or creative), otherwise the refusal. */
+    private fun founderRefusal(player: ServerPlayer, city: CharterCity?): CivicLegitimacy.Verdict? = when {
+        city == null -> CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_in_city"))
+        city.founder != player.uuid && !player.isCreative ->
+            CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_founder", city.name))
+        else -> null
+    }
+
+    /** Carves (once) and enters layer [layerNum]'s stronghold beneath [liftPos]. */
     fun delve(level: ServerLevel, player: ServerPlayer, liftPos: BlockPos, layerNum: Int): CivicLegitimacy.Verdict {
         val data = AbyssData.get(level)
         if (layerNum !in 1..5) {
@@ -64,22 +108,32 @@ object AbyssSim {
         }
 
         val layer = AbyssLayer.of(layerNum)
-        val vaultCenter = BlockPos(liftPos.x + (layerNum - 1) * 28, -48, liftPos.z)
-        carveVault(level, vaultCenter, layer)
+        // A garrisoned layer keeps its own stronghold (older worlds' FOBs sit 28 blocks apart), else the lift's stride
+        val fob = data.fobFor(layerNum)
+        val vaultCenter = fob?.vaultPos ?: vaultCenterFor(liftPos, layerNum)
+        AbyssStructures.carveStronghold(level, vaultCenter, layer)
+        AbyssHazards.registerActiveVault(vaultCenter, layerNum)
 
-        // Place a return Abyss Lift on the safe entry ledge
-        val returnPos = vaultCenter.offset(0, 0, -7)
-        level.setBlock(returnPos, IndustryRegistry.ABYSS_LIFT.get().defaultBlockState(), Block.UPDATE_ALL)
+        // The return Abyss Lift is set into the landing hall's floor; the player arrives standing beside it
+        val returnPos = vaultCenter.offset(AbyssStructures.ENTRY_LIFT_OFFSET)
+        if (!level.getBlockState(returnPos).`is`(IndustryRegistry.ABYSS_LIFT.get())) {
+            level.setBlock(returnPos, IndustryRegistry.ABYSS_LIFT.get().defaultBlockState(), Block.UPDATE_ALL)
+        }
         returnLift[player.uuid] = liftPos
 
         val entry = returnPos.offset(0, 1, 1)
+        for (pos in listOf(entry, entry.above())) {
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)
+            }
+        }
         player.teleportTo(level, entry.x + 0.5, entry.y.toDouble(), entry.z + 0.5, emptySet(), 0f, 0f, false)
         level.playSound(null, entry, SoundEvents.PORTAL_TRAVEL, SoundSource.BLOCKS, 0.7f, 0.75f)
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, entry.x + 0.5, entry.y + 1.0, entry.z + 0.5, 25, 1.5, 0.8, 1.5, 0.04)
 
-        // If no FOB is garrisoned on this layer yet, wake the Layer Guardians & Abyssal Layer Warden!
-        if (data.fobFor(layerNum) == null) {
-            spawnLayerEncounter(level, vaultCenter, layer)
+        // If no FOB is garrisoned on this layer yet, wake the Layer Guardians & the Layer Warden in the arena
+        if (fob == null) {
+            spawnLayerEncounter(level, vaultCenter.offset(AbyssStructures.BOSS_SPAWN_OFFSET), layer)
             return CivicLegitimacy.Verdict(
                 true,
                 Component.translatable("message.guildmark.abyss.entered_hostile", layerNum, layer.label),
@@ -91,55 +145,116 @@ object AbyssSim {
         )
     }
 
-    /** Returns a delving player back up the lift-shaft to the surface. */
+    /**
+     * Returns a delving player up the lift-shaft to the surface. The surface lift is only remembered until a restart,
+     * so a player still down in the Abyss without one climbs out at the nearest FOB's lift, or straight up where they
+     * stand. False only when there is nowhere to send them (on the surface with no remembered lift).
+     */
     fun ascend(level: ServerLevel, player: ServerPlayer): Boolean {
-        val surface = returnLift.remove(player.uuid) ?: return false
-        val target = surface.above()
-        player.teleportTo(level, target.x + 0.5, target.y.toDouble(), target.z + 0.5, emptySet(), player.yRot, player.xRot, false)
+        val surface = returnLift.remove(player.uuid)
+        if (surface != null) {
+            val target = surface.above()
+            player.teleportTo(level, target.x + 0.5, target.y.toDouble(), target.z + 0.5, emptySet(), player.yRot, player.xRot, false)
+            level.playSound(null, target, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.9f, 0.9f)
+            player.sendOverlayMessage(Component.translatable("message.guildmark.abyss.ascended").withStyle(ChatFormatting.GOLD))
+            return true
+        }
+        val here = player.blockPosition()
+        if (here.y >= UNDERGROUND_Y) return false
+        val fob = AbyssData.peek(level)?.fobs
+            ?.filter { flatDistSqr(it.vaultPos, here) <= 64.0 * 64.0 }
+            ?.minByOrNull { flatDistSqr(it.vaultPos, here) }
+        val x = fob?.liftPos?.x ?: here.x
+        val z = fob?.liftPos?.z ?: here.z
+        val top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z)
+        val target = BlockPos(x, top, z)
+        player.teleportTo(level, x + 0.5, top.toDouble(), z + 0.5, emptySet(), player.yRot, player.xRot, false)
         level.playSound(null, target, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.9f, 0.9f)
-        player.sendOverlayMessage(Component.translatable("message.guildmark.abyss.ascended").withStyle(ChatFormatting.GOLD))
+        player.sendOverlayMessage(Component.translatable("gui.guildmark.machine.abyss.ascend_fallback").withStyle(ChatFormatting.GOLD))
         return true
     }
 
-    /** Establishes a Garrisoned Forward Operating Base (FOB) on an unlocked layer for daily ore hoisting. */
-    fun establishFob(level: ServerLevel, player: ServerPlayer, layerNum: Int): CivicLegitimacy.Verdict {
+    private fun flatDistSqr(a: BlockPos, b: BlockPos): Double {
+        val dx = (a.x - b.x).toDouble()
+        val dz = (a.z - b.z).toDouble()
+        return dx * dx + dz * dz
+    }
+
+    /** The surface Abyss Lift nearest [around] (within 4 blocks), the one an FOB order made there means. */
+    private fun nearestSurfaceLift(level: ServerLevel, around: BlockPos): BlockPos? {
+        var best: BlockPos? = null
+        var bestDist = Double.MAX_VALUE
+        for (pos in BlockPos.betweenClosed(around.offset(-4, -2, -4), around.offset(4, 2, 4))) {
+            if (pos.y < UNDERGROUND_Y || !level.getBlockState(pos).`is`(IndustryRegistry.ABYSS_LIFT.get())) continue
+            val d = pos.distSqr(around)
+            if (d < bestDist) {
+                bestDist = d
+                best = pos.immutable()
+            }
+        }
+        return best
+    }
+
+    /**
+     * Establishes a Garrisoned Forward Operating Base (FOB) on an unlocked layer for daily ore hoisting. [liftPos] is the
+     * surface lift it is ordered from (the console passes it; the command finds the lift nearest the player). The FOB
+     * takes over the stronghold that lift delves into, carving it if nobody has yet, and pitches its camp in the hall.
+     */
+    fun establishFob(level: ServerLevel, player: ServerPlayer, layerNum: Int, liftPos: BlockPos? = null): CivicLegitimacy.Verdict {
         val data = AbyssData.get(level)
         if (layerNum !in 1..5 || (layerNum > data.unlockedLayer && !player.isCreative)) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.abyss.locked", layerNum, data.unlockedLayer))
         }
+        if (data.fobFor(layerNum) != null) {
+            // An FOB already holds this layer: building another would wipe its stored ore and charge twice
+            return CivicLegitimacy.Verdict(false, Component.translatable("gui.guildmark.machine.abyss.fob_exists", layerNum))
+        }
+        if (liftPos == null && player.blockY < UNDERGROUND_Y) {
+            return CivicLegitimacy.Verdict(false, Component.translatable("gui.guildmark.machine.abyss.surface_only"))
+        }
         val layer = AbyssLayer.of(layerNum)
-        val empires = Empires.peek(level)
-        val city = empires?.at(player.blockPosition()) ?: empires?.ownedBy(player.uuid)?.firstOrNull()
-            ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_in_city"))
+        val city = cityFor(level, player)
+        founderRefusal(player, city)?.let { return it }
+        city!!
         if (!player.isCreative && city.treasury < layer.fobCostMarks) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.treasury_short", city.treasury))
         }
-        if (!player.isCreative) city.treasury -= layer.fobCostMarks
-        empires?.changed()
+        if (!player.isCreative) {
+            city.treasury -= layer.fobCostMarks
+            Empires.get(level).changed()
+        }
 
-        val liftPos = player.blockPosition()
-        val vaultPos = BlockPos(liftPos.x + (layerNum - 1) * 28, -48, liftPos.z)
-        data.putFob(FobRec(layerNum, liftPos, vaultPos, 0, 0, VillageBoards.day(level)))
-        level.playSound(null, liftPos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.9f, 1.0f)
+        val lift = liftPos ?: nearestSurfaceLift(level, player.blockPosition()) ?: player.blockPosition()
+        val vaultCenter = vaultCenterFor(lift, layerNum)
+        AbyssStructures.carveStronghold(level, vaultCenter, layer)
+        AbyssHazards.registerActiveVault(vaultCenter, layerNum)
+        AbyssStructures.buildFobCamp(level, vaultCenter, layer)
+        data.putFob(FobRec(layerNum, lift.immutable(), vaultCenter, 0, 0, VillageBoards.day(level)))
+        level.playSound(null, lift, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.9f, 1.0f)
         return CivicLegitimacy.Verdict(
             true,
             Component.translatable("message.guildmark.abyss.fob_built", layerNum, layer.label, layer.dailyDeepIron, layer.dailyVoidstone),
         )
     }
 
-    /** Dispatches an NPC Expedition Company into an Abyss layer (peaceful alternative to personal delving). */
+    /** Dispatches an NPC Expedition Company into an unlocked Abyss layer (peaceful alternative to personal delving). */
     fun dispatchCompany(level: ServerLevel, player: ServerPlayer, layerNum: Int): CivicLegitimacy.Verdict {
         val data = AbyssData.get(level)
         val clamped = layerNum.coerceIn(1, 5)
+        if (clamped > data.unlockedLayer && !player.isCreative) {
+            return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.abyss.locked", clamped, data.unlockedLayer))
+        }
         val cost = 100 * clamped
-        val empires = Empires.peek(level)
-        val city = empires?.at(player.blockPosition()) ?: empires?.ownedBy(player.uuid)?.firstOrNull()
-            ?: return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.not_in_city"))
+        val city = cityFor(level, player)
+        founderRefusal(player, city)?.let { return it }
+        city!!
         if (!player.isCreative && city.treasury < cost) {
             return CivicLegitimacy.Verdict(false, Component.translatable("message.guildmark.empire.treasury_short", city.treasury))
         }
-        if (!player.isCreative) city.treasury -= cost
-        empires?.changed()
+        if (!player.isCreative) {
+            city.treasury -= cost
+            Empires.get(level).changed()
+        }
         data.addCompany(player.uuid, clamped, VillageBoards.day(level) + 1L)
         return CivicLegitimacy.Verdict(
             true,
@@ -147,7 +262,7 @@ object AbyssSim {
         )
     }
 
-    /** Collects all Deep-Iron & Voidstone hoisted to the surface by your garrisoned Abyssal FOBs. */
+    /** Collects all Deep-Iron & Voidstone hoisted to the surface by your garrisoned Abyssal FOBs, in full stacks. */
     fun collectHoist(level: ServerLevel, player: ServerPlayer): Int {
         val data = AbyssData.peek(level) ?: return 0
         var iron = 0
@@ -160,8 +275,8 @@ object AbyssSim {
         }
         if (iron + voidstone == 0) return 0
         data.changed()
-        if (iron > 0) player.inventory.placeItemBackInInventory(ItemStack(IndustryRegistry.DEEP_IRON.get(), iron.coerceAtMost(64)), Prediction.SERVER_ONLY)
-        if (voidstone > 0) player.inventory.placeItemBackInInventory(ItemStack(IndustryRegistry.VOIDSTONE.get(), voidstone.coerceAtMost(64)), Prediction.SERVER_ONLY)
+        give(player, IndustryRegistry.DEEP_IRON.get(), iron)
+        give(player, IndustryRegistry.VOIDSTONE.get(), voidstone)
         level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.9f, 1.1f)
         player.sendOverlayMessage(
             Component.translatable("message.guildmark.abyss.hoist_collected", iron, voidstone).withStyle(ChatFormatting.LIGHT_PURPLE),
@@ -169,8 +284,26 @@ object AbyssSim {
         return iron + voidstone
     }
 
+    /** Hands [amount] of [item] over in stacks of up to 64, so nothing over a stack is lost. */
+    private fun give(player: ServerPlayer, item: Item, amount: Int) {
+        var left = amount
+        while (left > 0) {
+            val n = left.coerceAtMost(64)
+            player.inventory.placeItemBackInInventory(ItemStack(item, n), Prediction.SERVER_ONLY)
+            left -= n
+        }
+    }
+
     private fun tick(server: MinecraftServer) {
         val level = server.overworld()
+
+        // Saved FOB strongholds keep their wards and hazards across a restart: hand them to AbyssHazards once
+        if (!hazardsPrimed) {
+            hazardsPrimed = true
+            AbyssData.peek(level)?.fobs?.forEach { if (it.layer in 1..5) AbyssHazards.registerActiveVault(it.vaultPos, it.layer) }
+        }
+        if (server.tickCount % 40 == 13) AbyssHazards.tick(level)
+
         if (server.tickCount % 10 == 7 && wardenBars.isNotEmpty()) {
             val stale = ArrayList<UUID>()
             for ((uuid, bar) in wardenBars) {
@@ -206,13 +339,14 @@ object AbyssSim {
             dirty = true
         }
 
-        // 2. Returning NPC Abyssal Expedition Companies
+        // 2. Returning NPC Abyssal Expedition Companies: a company waits at the lift-head until its owner is online,
+        // so a player who is away never loses its haul
         val done = data.companies.filter { today >= it.returnDay }.toList()
         for (comp in done) {
+            val player = level.server.playerList.getPlayer(comp.owner) ?: continue
             data.companies.remove(comp)
             dirty = true
             val layer = AbyssLayer.of(comp.layer)
-            val player = level.server.playerList.getPlayer(comp.owner) ?: continue
             player.inventory.placeItemBackInInventory(ItemStack(IndustryRegistry.DEEP_IRON.get(), layer.dailyDeepIron), Prediction.SERVER_ONLY)
             if (layer.dailyVoidstone > 0) {
                 player.inventory.placeItemBackInInventory(ItemStack(IndustryRegistry.VOIDSTONE.get(), layer.dailyVoidstone), Prediction.SERVER_ONLY)
@@ -231,7 +365,10 @@ object AbyssSim {
 
     private fun onBossDeath(event: LivingDeathEvent) {
         wardenBars.remove(event.entity.uuid)?.removeAllPlayers()
-        val depth = activeWardens.remove(event.entity.uuid) ?: return
+        // A Warden this system spawned still counts after a restart (or its chunk unloading) emptied the runtime map
+        val depth = activeWardens.remove(event.entity.uuid)
+            ?: (event.entity as? AbyssWardenEntity)?.takeIf { it.managed }?.layer
+            ?: return
         val level = event.entity.level() as? ServerLevel ?: return
         val data = AbyssData.get(level)
         data.unlockUpTo(depth + 1)
@@ -248,38 +385,29 @@ object AbyssSim {
         )
     }
 
-    /** Carves an atmospheric 17x8x17 deepslate-pillared Abyssal Vault safely underground. */
-    private fun carveVault(level: ServerLevel, center: BlockPos, layer: AbyssLayer) {
-        val m = BlockPos.MutableBlockPos()
-        val floorBlock = when (layer.depth) {
-            1 -> Blocks.DEEPSLATE_TILES
-            2 -> Blocks.POLISHED_BLACKSTONE_BRICKS
-            3 -> Blocks.MOSSY_STONE_BRICKS
-            4 -> Blocks.CRYING_OBSIDIAN
-            else -> Blocks.BLACKSTONE
-        }.defaultBlockState()
-        val wallBlock = Blocks.DEEPSLATE_BRICKS.defaultBlockState()
-
-        for (dx in -8..8) for (dz in -8..8) for (dy in 0..7) {
-            m.set(center.x + dx, center.y + dy, center.z + dz)
-            val edge = dx == -8 || dx == 8 || dz == -8 || dz == 8
-            val state = when {
-                dy == 0 -> floorBlock
-                dy == 7 || edge -> wallBlock
-                else -> Blocks.AIR.defaultBlockState()
-            }
-            level.setBlock(m, state, Block.UPDATE_CLIENTS)
+    /** The first spot from [at] up to three blocks higher where a mob has room to stand (its feet and head clear). */
+    private fun standable(level: ServerLevel, at: BlockPos): BlockPos {
+        var spot = at
+        repeat(3) {
+            val clear = level.getBlockState(spot).getCollisionShape(level, spot).isEmpty &&
+                level.getBlockState(spot.above()).getCollisionShape(level, spot.above()).isEmpty
+            if (clear) return spot
+            spot = spot.above()
         }
-        // Four corner pillars with soul lanterns
-        for ((px, pz) in listOf(-4 to -4, 4 to -4, -4 to 4, 4 to 4)) {
-            for (dy in 1..6) {
-                level.setBlock(center.offset(px, dy, pz), Blocks.CHISELED_DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS)
-            }
-            level.setBlock(center.offset(px, 2, pz + if (pz < 0) 1 else -1), Blocks.SOUL_LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS)
-        }
+        return spot
     }
 
+    /** The bespoke Layer Warden in the middle of the arena ([center]), its guardians in a ring of five blocks round it. */
     private fun spawnLayerEncounter(level: ServerLevel, center: BlockPos, layer: AbyssLayer) {
+        EmpireEntities.spawnAbyssWarden(level, center, layer.depth)?.let {
+            activeWardens[it.uuid] = layer.depth
+            wardenBars[it.uuid] = ServerBossEvent(
+                UUID.randomUUID(),
+                Component.translatable("bossbar.guildmark.empire.abyss_warden", layer.depth),
+                BossEvent.BossBarColor.PURPLE,
+                BossEvent.BossBarOverlay.NOTCHED_6,
+            )
+        }
         val mobType = when (layer.depth) {
             1 -> ModEntities.HOLLOW_SOLDIER.get()
             2 -> ModEntities.CINDER_HOLLOW.get()
@@ -287,27 +415,12 @@ object AbyssSim {
             4 -> ModEntities.RIME_HOLLOW.get()
             else -> ModEntities.GLIMMER_HOLLOW.get()
         }
-        for (i in 0 until layer.guardianCount) {
+        for (i in 1 until layer.guardianCount) {
             val angle = (i * Math.PI * 2.0) / layer.guardianCount
-            val at = center.offset((kotlin.math.cos(angle) * 5.0).toInt(), 1, (kotlin.math.sin(angle) * 5.0).toInt())
-            val mob: LivingEntity? = mobType.create(level, EntitySpawnReason.EVENT)
-            if (mob != null) {
-                mob.snapTo(at.x + 0.5, at.y.toDouble(), at.z + 0.5, 0f, 0f)
-                if (i == 0) {
-                    mob.customName = Component.translatable("entity.guildmark.abyss_warden", layer.depth).withStyle(ChatFormatting.LIGHT_PURPLE)
-                    mob.isCustomNameVisible = true
-                    mob.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 300, (layer.depth - 1).coerceAtMost(2)))
-                    mob.addEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 300, (layer.depth / 2).coerceAtMost(2)))
-                    activeWardens[mob.uuid] = layer.depth
-                    wardenBars[mob.uuid] = ServerBossEvent(
-                        UUID.randomUUID(),
-                        Component.translatable("bossbar.guildmark.empire.abyss_warden", layer.depth),
-                        BossEvent.BossBarColor.PURPLE,
-                        BossEvent.BossBarOverlay.NOTCHED_6,
-                    )
-                }
-                level.addFreshEntity(mob)
-            }
+            val at = standable(level, center.offset((cos(angle) * 5.0).toInt(), 0, (sin(angle) * 5.0).toInt()))
+            val mob: LivingEntity = mobType.create(level, EntitySpawnReason.EVENT) ?: continue
+            mob.snapTo(at.x + 0.5, at.y.toDouble(), at.z + 0.5, level.random.nextFloat() * 360f, 0f)
+            level.addFreshEntity(mob)
         }
     }
 }

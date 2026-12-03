@@ -110,10 +110,13 @@ class EmpireLedgerScreen(
         wd.active = data.treasury >= 10
         addRenderableWidget(wd)
 
+        // Elevate Tier and Advance Era share the row: left and right halves (Advance Era spans it once the tier is maxed)
+        val eraX = if (next != null) x + half + 6 else x
+        val eraW = if (next != null) half else w
         if (next != null) {
             val elevateBtn = Button.builder(Component.translatable("gui.guildmark.empire.elevate", next.label, next.elevationCost)) {
                 send("elevate", "")
-            }.bounds(x, y + 100, w, 20).build()
+            }.bounds(x, y + 100, half, 20).build()
             val ready = data.plotCount >= next.minPlots && data.prosperity >= next.minProsperity && data.treasury >= next.elevationCost
             elevateBtn.active = ready
             if (!ready) {
@@ -127,6 +130,33 @@ class EmpireLedgerScreen(
                 )
             }
             addRenderableWidget(elevateBtn)
+        }
+
+        val era = Era.byId(data.eraId)
+        val nextEra = era.next
+        if (nextEra == null) {
+            val maxed = Button.builder(Component.translatable("gui.guildmark.empire.advance_era.max")) {}
+                .bounds(eraX, y + 100, eraW, 20).build()
+            maxed.active = false
+            addRenderableWidget(maxed)
+        } else {
+            // EmpireSim.advanceEra: Era II costs 200 Marks (and wants a Charter Town with a smithy or 4 Tempered Steel),
+            // every later Era costs 400 Marks per Era number
+            val cost = if (nextEra == Era.FOUNDRY) 200 else nextEra.number * 400
+            val eraBtn = Button.builder(Component.translatable("gui.guildmark.empire.advance_era", nextEra.label, cost)) {
+                send("advance_era", "")
+            }.bounds(eraX, y + 100, eraW, 20).build()
+            eraBtn.active = data.treasury >= cost
+            eraBtn.setTooltip(
+                Tooltip.create(
+                    if (nextEra == Era.FOUNDRY) {
+                        Component.translatable("gui.guildmark.empire.advance_era.tip_foundry", CityTier.CHARTER_TOWN.label, cost)
+                    } else {
+                        Component.translatable("gui.guildmark.empire.advance_era.tip", nextEra.label, cost)
+                    },
+                ),
+            )
+            addRenderableWidget(eraBtn)
         }
     }
 

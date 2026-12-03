@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "C": "minecraft:iron_chain",
+    "A": "guildmark:aether_shard",
+    "P": "#minecraft:planks",
+    "S": "guildmark:starforged_ingot"
+  },
+  "pattern": [
+    "WWW",
+    "CAC",
+    "PSP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:airship_kit"
+  }
+}

@@ -25,7 +25,7 @@ object EmpireRegistry {
         "charter_desk",
         ::CharterDeskBlock,
         UnaryOperator<BlockBehaviour.Properties> {
-            it.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).ignitedByLava()
+            it.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).ignitedByLava().noOcclusion()
         },
     )
 

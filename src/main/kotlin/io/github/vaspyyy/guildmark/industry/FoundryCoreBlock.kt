@@ -3,12 +3,11 @@ package io.github.vaspyyy.guildmark.industry
 import io.github.vaspyyy.guildmark.aether.AetherData
 import io.github.vaspyyy.guildmark.aether.AetherTier
 import io.github.vaspyyy.guildmark.empire.Empires
+import io.github.vaspyyy.guildmark.empire.MachinePayloads
 import io.github.vaspyyy.guildmark.magic.School
 import io.github.vaspyyy.guildmark.magic.Spell
 import io.github.vaspyyy.guildmark.magic.SpellScrollItem
 import io.github.vaspyyy.guildmark.mill.Mills
-import io.github.vaspyyy.guildmark.progression.Skill
-import io.github.vaspyyy.guildmark.progression.Skills
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -151,19 +150,8 @@ class FoundryCoreBlock(properties: Properties) : Block(properties), EntityBlock 
             return InteractionResult.SUCCESS
         }
 
-        // Collect finished ingots if any are ready
-        val collected = be.collectOutputs(player)
-        if (collected > 0) {
-            Skills.gain(player, Skill.SMITHING, collected * 6.0)
-            level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5f, 1.2f)
-            player.sendOverlayMessage(
-                Component.translatable("message.guildmark.industry.collected", collected).withStyle(ChatFormatting.GOLD),
-            )
-            return InteractionResult.SUCCESS
-        }
-
-        // Otherwise display full live multiblock diagnostic
-        be.sendStatus(level, player)
+        // Otherwise open the parchment Blast Foundry console (feed, collect, eject and the live multiblock diagnostic)
+        MachinePayloads.openFoundry(player, pos)
         return InteractionResult.SUCCESS
     }
 
@@ -312,37 +300,54 @@ class FoundryCoreBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Ind
         level.playSound(null, pos, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.7f, 1.0f)
     }
 
+    /**
+     * Moves the stored [item] output into adjacent containers, filling partial stacks and empty slots up to each stack's
+     * limit; only what was really inserted leaves the crucible's output, so nothing is lost when the chest fills up.
+     */
     private fun autoExportOutput(level: ServerLevel, pos: BlockPos, item: Item) {
         for (dir in Direction.entries) {
+            if (outputOf(item) <= 0) return
             val container = level.getBlockEntity(pos.relative(dir)) as? Container ?: continue
-            val available = when (item) {
-                IndustryRegistry.TEMPERED_STEEL.get() -> outSteel
-                IndustryRegistry.WARD_ALLOY.get() -> outWard
-                IndustryRegistry.STARFORGED_INGOT.get() -> outStarforged
-                else -> 0
-            }
-            if (available <= 0) return
+            var moved = 0
             for (slot in 0 until container.containerSize) {
+                val left = outputOf(item) - moved
+                if (left <= 0) break
                 val cur = container.getItem(slot)
                 if (cur.isEmpty) {
-                    container.setItem(slot, ItemStack(item, available.coerceAtMost(64)))
-                    clearOutput(item)
-                    return
-                } else if (cur.`is`(item) && cur.count + available <= cur.maxStackSize) {
-                    cur.grow(available)
-                    clearOutput(item)
-                    return
+                    val stack = ItemStack(item)
+                    val n = left.coerceAtMost(stack.maxStackSize.coerceAtMost(container.maxStackSize))
+                    if (n <= 0 || !container.canPlaceItem(slot, stack)) continue
+                    stack.count = n
+                    container.setItem(slot, stack)
+                    moved += n
+                } else if (cur.`is`(item)) {
+                    val n = left.coerceAtMost(cur.maxStackSize.coerceAtMost(container.maxStackSize) - cur.count)
+                    if (n <= 0) continue
+                    cur.grow(n)
+                    moved += n
                 }
+            }
+            if (moved > 0) {
+                container.setChanged()
+                takeOutput(item, moved)
             }
         }
     }
 
-    private fun clearOutput(item: Item) {
+    private fun outputOf(item: Item): Int = when (item) {
+        IndustryRegistry.TEMPERED_STEEL.get() -> outSteel
+        IndustryRegistry.WARD_ALLOY.get() -> outWard
+        IndustryRegistry.STARFORGED_INGOT.get() -> outStarforged
+        else -> 0
+    }
+
+    private fun takeOutput(item: Item, amount: Int) {
         when (item) {
-            IndustryRegistry.TEMPERED_STEEL.get() -> outSteel = 0
-            IndustryRegistry.WARD_ALLOY.get() -> outWard = 0
-            IndustryRegistry.STARFORGED_INGOT.get() -> outStarforged = 0
+            IndustryRegistry.TEMPERED_STEEL.get() -> outSteel = (outSteel - amount).coerceAtLeast(0)
+            IndustryRegistry.WARD_ALLOY.get() -> outWard = (outWard - amount).coerceAtLeast(0)
+            IndustryRegistry.STARFORGED_INGOT.get() -> outStarforged = (outStarforged - amount).coerceAtLeast(0)
         }
+        setChanged()
     }
 
     /** Valid 3x3x3 Civic Blast Foundry requires >= 10 stone/iron casing blocks around the core. */

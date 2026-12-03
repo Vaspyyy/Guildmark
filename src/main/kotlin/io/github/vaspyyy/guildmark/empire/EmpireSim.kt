@@ -228,6 +228,9 @@ object EmpireSim {
         Empires.get(level).changed()
         level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 0.85f)
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0f, 0.75f)
+        EmpireSoundCues.playEraAscension(level, city.center)
+        EmpireHudSync.sendImmediate(player)
+        EmpireHudSync.sendImmediateCity(level, city.id)
         return CivicLegitimacy.Verdict(true, Component.translatable("message.guildmark.empire.era_set", city.name, next.label))
     }
 

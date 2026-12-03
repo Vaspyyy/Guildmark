@@ -236,6 +236,18 @@ object EmpirePayloads {
                     v.message.copy().withStyle(if (v.ok) ChatFormatting.DARK_GREEN else ChatFormatting.DARK_RED)
                 }
             }
+            "advance_era" -> {
+                // The ledger's Advance Era button: the same milestones and treasury cost as /empire era advance
+                val city = activeCity(player)
+                if (city == null) {
+                    Component.translatable("message.guildmark.empire.not_in_city").withStyle(ChatFormatting.DARK_RED)
+                } else if (city.founder != player.uuid && !player.isCreative) {
+                    Component.translatable("message.guildmark.empire.not_founder", city.name).withStyle(ChatFormatting.DARK_RED)
+                } else {
+                    val v = EmpireSim.advanceEra(level, player, city)
+                    v.message.copy().withStyle(if (v.ok) ChatFormatting.DARK_GREEN else ChatFormatting.DARK_RED)
+                }
+            }
             "toggle_law" -> {
                 val city = activeCity(player)
                 val law = CivicLaw.byId(arg)

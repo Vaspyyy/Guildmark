@@ -219,7 +219,7 @@ object CivicLegitimacy {
             center = app.center,
             path = app.path,
             initialTier = if (app.origin == CityOrigin.VILLAGE) CityTier.CHARTER_TOWN else CityTier.OUTPOST,
-        )
+        ).also { EmpireSoundCues.playCharterFanfare(level, it.center) }
     }
 
     /** Direct op/test charter grant at [center] without waiting for council review. */
@@ -240,7 +240,7 @@ object CivicLegitimacy {
             center = player.blockPosition(),
             path = path,
             initialTier = tier,
-        )
+        ).also { EmpireSoundCues.playCharterFanfare(level, it.center) }
     }
 
     private fun foundCity(

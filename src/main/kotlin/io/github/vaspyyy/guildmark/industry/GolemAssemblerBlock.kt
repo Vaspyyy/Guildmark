@@ -2,6 +2,7 @@ package io.github.vaspyyy.guildmark.industry
 
 import io.github.vaspyyy.guildmark.aether.AetherData
 import io.github.vaspyyy.guildmark.empire.Empires
+import io.github.vaspyyy.guildmark.entity.EmpireEntities
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
@@ -12,10 +13,6 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.ContainerHelper
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.effect.MobEffectInstance
-import net.minecraft.world.effect.MobEffects
-import net.minecraft.world.entity.EntitySpawnReason
-import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -56,16 +53,8 @@ class GolemAssemblerBlock(properties: Properties) : Block(properties) {
             ContainerHelper.clearOrCountMatchingItems(player.inventory, { it.`is`(IndustryRegistry.AETHER_SHARD.get()) }, 1, false)
         }
 
-        val spawnPos = pos.above()
-        val golem = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.EVENT)
-        if (golem != null) {
-            golem.snapTo(spawnPos.x + 0.5, spawnPos.y.toDouble(), spawnPos.z + 0.5, player.yRot, 0f)
-            golem.setPlayerCreated(true)
-            golem.customName = Component.translatable("entity.guildmark.ward_golem").withStyle(ChatFormatting.GOLD)
-            golem.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60 * 30, 0))
-            golem.addEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 60 * 30, 0))
-            level.addFreshEntity(golem)
-        }
+        // The bespoke Consecrated Ward-Golem, keeping watch over the city it was forged in (it adds itself to the world)
+        EmpireEntities.spawnWardGolem(level, pos.above(), Empires.cityAt(level, pos)?.name, player.yRot)
 
         // Balanced Prayer+Sorcery craft generates minimal strain and boosts city automation
         AetherData.get(level).addStrain(pos, 1.0)

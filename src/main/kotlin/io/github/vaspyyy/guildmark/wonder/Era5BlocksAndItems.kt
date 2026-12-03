@@ -3,6 +3,8 @@ package io.github.vaspyyy.guildmark.wonder
 import io.github.vaspyyy.guildmark.aether.AetherData
 import io.github.vaspyyy.guildmark.aether.LeyLines
 import io.github.vaspyyy.guildmark.empire.Empires
+import io.github.vaspyyy.guildmark.empire.MachinePayloads
+import io.github.vaspyyy.guildmark.entity.WardGolemEntity
 import io.github.vaspyyy.guildmark.industry.IndustryRegistry
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
@@ -103,7 +105,9 @@ class RiftGateBlock(props: Properties) : Block(props) {
         val srv = level as? ServerLevel ?: return
         val city = Empires.cityAt(srv, pos)
         val data = WonderData.get(srv)
-        val name = if (city != null) "${city.name} Rift-Gate" else "Rift-Gate #${data.nextGateId}"
+        val base = if (city != null) "${city.name} Rift-Gate" else "Rift-Gate"
+        // Names must stay unique: linkGate and the console look gates up by name, so a second gate in one city is numbered
+        val name = if (city != null && data.gates.none { it.name.equals(base, ignoreCase = true) }) base else "$base #${data.nextGateId}"
         val rec = data.addGate(name, city?.id ?: -1, pos)
         if (placer is ServerPlayer) {
             placer.sendOverlayMessage(
@@ -175,34 +179,10 @@ class RiftGateBlock(props: Properties) : Block(props) {
  */
 class WonderPlinthBlock(props: Properties) : Block(props) {
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hit: BlockHitResult): InteractionResult {
-        if (level.isClientSide) return InteractionResult.SUCCESS
-        val srv = level as ServerLevel
-        val sp = player as ServerPlayer
-        val data = WonderData.get(srv)
-        val existing = data.wonderAt(pos)
-
-        if (existing != null) {
-            val key = if (existing.completed) "message.guildmark.wonder.plinth_done" else "message.guildmark.wonder.plinth_building"
-            sp.sendSystemMessage(
-                Component.translatable(key, existing.kind.label, existing.cityName, existing.percent)
-                    .withStyle(ChatFormatting.GOLD),
-            )
-            return InteractionResult.CONSUME
-        }
-
-        val nextKind = WonderKind.entries.firstOrNull { k -> data.wonders.none { it.kind == k } } ?: WonderKind.CELESTIAL_HARVESTER
-        if (sp.isShiftKeyDown) {
-            val verdict = WonderSim.commissionWonder(srv, sp, pos, nextKind)
-            if (!verdict.ok) {
-                sp.sendSystemMessage(verdict.message.copy().withStyle(ChatFormatting.RED))
-            }
-            return InteractionResult.CONSUME
-        }
-
-        sp.sendSystemMessage(
-            Component.translatable("message.guildmark.wonder.plinth_ready", nextKind.label, nextKind.costMarks)
-                .withStyle(ChatFormatting.GOLD),
-        )
+        if (level.isClientSide || level !is ServerLevel || player !is ServerPlayer) return InteractionResult.SUCCESS
+        val sp: ServerPlayer = player
+        // The Era V Sovereign Console: commission Wonders, link and jump Rift-Gates, the Crisis and the grid readout
+        MachinePayloads.openWonder(sp, pos)
         return InteractionResult.CONSUME
     }
 
@@ -243,7 +223,7 @@ class SovereignCrownItem(props: Properties) : Item(props) {
         var blessed = 0
         for (mob in allies) {
             if (mob == sp) continue
-            if (mob is Player || mob.type == net.minecraft.world.entity.EntityTypes.IRON_GOLEM) {
+            if (mob is Player || mob.type == net.minecraft.world.entity.EntityTypes.IRON_GOLEM || mob is WardGolemEntity) {
                 mob.addEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 45, 1))
                 mob.addEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 0))
                 blessed++

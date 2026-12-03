@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "guildmark:tempered_steel",
+    "C": "minecraft:iron_chain",
+    "W": "guildmark:ward_alloy",
+    "P": "#minecraft:planks",
+    "A": "guildmark:aether_shard",
+    "M": "minecraft:minecart"
+  },
+  "pattern": [
+    "TTC",
+    "TWP",
+    "AMA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "guildmark:locomotive_kit"
+  }
+}
