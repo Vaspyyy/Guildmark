@@ -1,14 +1,17 @@
 package io.github.vaspyyy.guildmark.client.empire
 
 import io.github.vaspyyy.guildmark.Guildmark
+import io.github.vaspyyy.guildmark.aether.AetherTier
+import io.github.vaspyyy.guildmark.empire.ArchTemplate
 import io.github.vaspyyy.guildmark.empire.CharterPath
 import io.github.vaspyyy.guildmark.empire.CityTier
 import io.github.vaspyyy.guildmark.empire.CivicLaw
 import io.github.vaspyyy.guildmark.empire.CivicLegitimacy
-import io.github.vaspyyy.guildmark.empire.CivicTemplate
 import io.github.vaspyyy.guildmark.empire.DistrictKind
 import io.github.vaspyyy.guildmark.empire.EmpireActionPayload
 import io.github.vaspyyy.guildmark.empire.Era
+import io.github.vaspyyy.guildmark.empire.LivingCityBridge
+import io.github.vaspyyy.guildmark.empire.MaterialKind
 import io.github.vaspyyy.guildmark.empire.OpenEmpireLedgerPayload
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -17,6 +20,7 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.locale.Language
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -40,11 +44,19 @@ class EmpireLedgerScreen(
 
     private companion object {
         const val PANEL_W = 312
-        const val PANEL_H = 224
+
+        /** Nine-sliced, so any height draws cleanly; 236 still fits the 240 a GUI scale always leaves. */
+        const val PANEL_H = 236
         const val PAD = 14
+
+        /** The Overview's text rows, and the Works tab's grid of templates. */
+        const val ROW = 10
+        const val GRID_COLS = 3
         val INK = 0xFF2B1D0E.toInt()
         val SOFT_INK = 0xFF543D24.toInt()
         val GOOD_INK = 0xFF1F6A2E.toInt()
+        val BAD_INK = 0xFF8E1B12.toInt()
+        val WARN_INK = 0xFF8A5A00.toInt()
         val PANEL: Identifier = Identifier.fromNamespaceAndPath(Guildmark.MOD_ID, "ledger/panel")
     }
 
@@ -92,31 +104,53 @@ class EmpireLedgerScreen(
         )
     }
 
+    /**
+     * Below the Overview's nine text rows: the treasury and Deliver Goods row (the goods for anyone standing in the city, the
+     * treasury for the founder), then Elevate Tier and Advance Era side by side.
+     */
     private fun buildOverview(x: Int, y: Int, w: Int) {
-        if (!data.hasCity || !data.isFounder) return
-        val tier = CityTier.byId(data.tierId)
-        val next = tier.next
-        val half = (w - 6) / 2
+        if (!data.hasCity) return
+        val rowA = y + ROW * 9 + 2
+        val rowB = rowA + 20
+        // Widths by their labels: "Withdraw 10 Marks" is the longest
+        val depW = 92
+        val wdW = 98
+        val goodsW = w - depW - wdW - 8
+
+        val goods = Button.builder(Component.translatable("gui.guildmark.empire.living.deliver_goods")) {
+            send("deliver_goods", "")
+        }.bounds(x + depW + wdW + 8, rowA, goodsW, 18).build()
+        goods.active = data.inCityBounds
+        goods.setTooltip(
+            Tooltip.create(
+                Component.translatable(if (data.inCityBounds) "gui.guildmark.empire.living.deliver_goods.tip" else "gui.guildmark.empire.must_stand_in_city"),
+            ),
+        )
+        addRenderableWidget(goods)
+        if (!data.isFounder) return
 
         val dep = Button.builder(Component.translatable("gui.guildmark.empire.deposit", 10)) {
             send("deposit", "10")
-        }.bounds(x, y + 76, half, 18).build()
+        }.bounds(x, rowA, depW, 18).build()
         dep.active = data.carriedMarks >= 10
         addRenderableWidget(dep)
 
         val wd = Button.builder(Component.translatable("gui.guildmark.empire.withdraw", 10)) {
             send("withdraw", "10")
-        }.bounds(x + half + 6, y + 76, half, 18).build()
+        }.bounds(x + depW + 4, rowA, wdW, 18).build()
         wd.active = data.treasury >= 10
         addRenderableWidget(wd)
 
         // Elevate Tier and Advance Era share the row: left and right halves (Advance Era spans it once the tier is maxed)
+        val tier = CityTier.byId(data.tierId)
+        val next = tier.next
+        val half = (w - 6) / 2
         val eraX = if (next != null) x + half + 6 else x
         val eraW = if (next != null) half else w
         if (next != null) {
             val elevateBtn = Button.builder(Component.translatable("gui.guildmark.empire.elevate", next.label, next.elevationCost)) {
                 send("elevate", "")
-            }.bounds(x, y + 100, half, 20).build()
+            }.bounds(x, rowB, half, 18).build()
             val ready = data.plotCount >= next.minPlots && data.prosperity >= next.minProsperity && data.treasury >= next.elevationCost
             elevateBtn.active = ready
             if (!ready) {
@@ -136,7 +170,7 @@ class EmpireLedgerScreen(
         val nextEra = era.next
         if (nextEra == null) {
             val maxed = Button.builder(Component.translatable("gui.guildmark.empire.advance_era.max")) {}
-                .bounds(eraX, y + 100, eraW, 20).build()
+                .bounds(eraX, rowB, eraW, 18).build()
             maxed.active = false
             addRenderableWidget(maxed)
         } else {
@@ -145,7 +179,7 @@ class EmpireLedgerScreen(
             val cost = if (nextEra == Era.FOUNDRY) 200 else nextEra.number * 400
             val eraBtn = Button.builder(Component.translatable("gui.guildmark.empire.advance_era", nextEra.label, cost)) {
                 send("advance_era", "")
-            }.bounds(eraX, y + 100, eraW, 20).build()
+            }.bounds(eraX, rowB, eraW, 18).build()
             eraBtn.active = data.treasury >= cost
             eraBtn.setTooltip(
                 Tooltip.create(
@@ -191,24 +225,61 @@ class EmpireLedgerScreen(
         }
     }
 
+    /**
+     * Every [ArchTemplate] in a grid of [GRID_COLS] (its name on the button; its description, real material bill, labour fee and the
+     * era it needs on hover), then Deliver Supplies beside the list of sites going up.
+     */
     private fun buildWorks(x: Int, y: Int, w: Int) {
         if (!data.hasCity) return
-        val colW = (w - 6) / 2
-        CivicTemplate.entries.forEachIndexed { idx, tmpl ->
-            val col = idx % 2
-            val row = idx / 2
-            val btn = Button.builder(Component.translatable("gui.guildmark.empire.build_btn", tmpl.label, tmpl.treasuryCost)) {
+        val era = Era.byId(data.eraId)
+        val colW = (w - (GRID_COLS - 1) * 5) / GRID_COLS
+        ArchTemplate.entries.forEachIndexed { idx, tmpl ->
+            val col = idx % GRID_COLS
+            val row = idx / GRID_COLS
+            val btn = Button.builder(tmpl.label) {
                 send("build", tmpl.id)
-            }.bounds(x + col * (colW + 6), y + 12 + row * 22, colW, 19).build()
-            btn.active = data.isFounder && data.inCityBounds && data.treasury >= tmpl.treasuryCost
-            if (!data.inCityBounds) {
-                btn.setTooltip(Tooltip.create(Component.translatable("gui.guildmark.empire.must_stand_in_city")))
-            } else if (data.treasury < tmpl.treasuryCost) {
-                btn.setTooltip(Tooltip.create(Component.translatable("gui.guildmark.empire.need_treasury_tip", tmpl.treasuryCost)))
+            }.bounds(x + col * (colW + 5), y + 12 + row * 21, colW, 19).build()
+            val eraOk = era >= tmpl.minEra
+            btn.active = data.isFounder && data.inCityBounds && eraOk && data.treasury >= tmpl.labourFee
+            val tip = Component.empty().append(tmpl.description)
+                .append("\n").append(tmpl.materialBill.line)
+                .append("\n").append(Component.translatable("empire.guildmark.arch.fee", tmpl.labourFee))
+            val why = when {
+                !eraOk -> Component.translatable("empire.guildmark.arch.era", tmpl.minEra.label)
+                !data.inCityBounds -> Component.translatable("gui.guildmark.empire.must_stand_in_city")
+                data.treasury < tmpl.labourFee -> Component.translatable("gui.guildmark.empire.need_treasury_tip", tmpl.labourFee)
+                else -> null
             }
+            why?.let { tip.append("\n").append(it.copy().withStyle(ChatFormatting.RED)) }
+            btn.setTooltip(Tooltip.create(tip))
             addRenderableWidget(btn)
         }
+
+        val wanting = data.activeBuilds.filter { it.needs.string.isNotEmpty() }
+        val deliver = Button.builder(Component.translatable("empire.guildmark.arch.deliver_btn")) {
+            send("deliver", "")
+        }.bounds(x + w - 100, worksListY(y) - 1, 100, 18).build()
+        deliver.active = data.inCityBounds && wanting.isNotEmpty()
+        val tip = when {
+            !data.inCityBounds -> Component.translatable("gui.guildmark.empire.must_stand_in_city")
+            wanting.isEmpty() -> Component.translatable("gui.guildmark.empire.living.deliver_none")
+            else -> Component.empty().also { t ->
+                wanting.forEachIndexed { i, b ->
+                    if (i > 0) t.append("\n")
+                    t.append(b.needs)
+                }
+                // What counts for each material the builders stand waiting on
+                for (kind in wanting.mapNotNull { MaterialKind.byId(it.waitingFor) }.distinct()) {
+                    t.append("\n").append(Component.translatable("empire.guildmark.mat.amount", kind.label, kind.hint).withStyle(ChatFormatting.GRAY))
+                }
+            }
+        }
+        deliver.setTooltip(Tooltip.create(tip))
+        addRenderableWidget(deliver)
     }
+
+    /** Where the Works tab lists its sites: under the grid. */
+    private fun worksListY(y: Int): Int = y + 12 + ((ArchTemplate.entries.size + GRID_COLS - 1) / GRID_COLS) * 21 + 1
 
     private fun buildCharter(x: Int, y: Int, w: Int) {
         if (data.pendingName.isNotEmpty()) return
@@ -262,51 +333,85 @@ class EmpireLedgerScreen(
                 graphics.text(font, Component.translatable("gui.guildmark.empire.laws_sub"), x, y, SOFT_INK, false)
                 graphics.text(font, Component.translatable("gui.guildmark.empire.wards_sub"), x, y + 84, SOFT_INK, false)
             }
-            Tab.WORKS -> {
-                graphics.text(font, Component.translatable("gui.guildmark.empire.works_sub"), x, y, SOFT_INK, false)
-                val buildsText = if (data.activeBuilds.isEmpty()) {
-                    Component.translatable("gui.guildmark.empire.builds_none")
-                } else {
-                    val list = data.activeBuilds.joinToString(", ") {
-                        val t = CivicTemplate.byId(it.templateId)?.label?.string ?: it.templateId
-                        "$t (${it.percent}%)"
-                    }
-                    Component.translatable("gui.guildmark.empire.builds_active", list)
-                }
-                graphics.text(font, buildsText, x, y + 86, INK, false)
-            }
+            Tab.WORKS -> renderWorksText(graphics, x, y)
             Tab.CHARTER -> renderCharterText(graphics, x, y)
         }
 
-        if (data.feedback.string.isNotEmpty()) {
-            graphics.centeredText(font, data.feedback, width / 2, py + PANEL_H - 40, INK)
+        // The last word from the server, in two lines at most over the Done button
+        font.split(data.feedback, PANEL_W - PAD * 2).take(2).forEachIndexed { i, line ->
+            graphics.text(font, line, width / 2 - font.width(line) / 2, py + PANEL_H - 48 + i * ROW, INK, false)
         }
     }
 
+    /** [text] cut to [room] pixels, drawn at [x], [y]. */
+    private fun clipped(graphics: GuiGraphicsExtractor, text: Component, x: Int, y: Int, room: Int, color: Int) {
+        graphics.text(font, Language.getInstance().getVisualOrder(font.substrByWidth(text, room)), x, y, color, false)
+    }
+
+    /** One text row: [left] from the left edge, [right] (if any) against the right one, the left cut short so the two never meet. */
+    private fun row(graphics: GuiGraphicsExtractor, y: Int, left: Component, leftColor: Int, right: Component? = null, rightColor: Int = SOFT_INK) {
+        val x = px + PAD
+        val w = PANEL_W - PAD * 2
+        val rightW = right?.let { font.width(it) } ?: 0
+        if (right != null) graphics.text(font, right, x + w - rightW, y, rightColor, false)
+        clipped(graphics, left, x, y, if (right != null) w - rightW - 8 else w, leftColor)
+    }
+
+    /** The sites going up, beside Deliver Supplies: each one's stage and progress, and what its builders wait on. */
+    private fun renderWorksText(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
+        graphics.text(font, Component.translatable("gui.guildmark.empire.works_sub"), x, y, SOFT_INK, false)
+        val top = worksListY(y) + 3
+        val room = PANEL_W - PAD * 2 - 106
+        if (data.activeBuilds.isEmpty()) {
+            clipped(graphics, Component.translatable("gui.guildmark.empire.builds_none"), x, top, room, SOFT_INK)
+            return
+        }
+        data.activeBuilds.take(3).forEachIndexed { i, b ->
+            val waiting = MaterialKind.byId(b.waitingFor)
+            val line = if (waiting != null) Component.translatable("gui.guildmark.empire.living.build_waiting", b.progress, waiting.label) else b.progress
+            clipped(graphics, line, x, top + i * ROW, room, if (waiting != null) WARN_INK else INK)
+        }
+    }
+
+    /**
+     * Nine rows: the era and whether a town bell rings, the founder, treasury and vitals, then the city's real pulse (folk and beds
+     * against its times, its larder, its stores against the Aether-Strain, why its mood moves) and what the builders wait on.
+     */
     private fun renderOverviewText(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
         val tier = CityTier.byId(data.tierId)
         val era = Era.byId(data.eraId)
-        graphics.text(font, era.label, x, y, SOFT_INK, false)
-        graphics.text(
-            font,
-            Component.translatable("gui.guildmark.empire.founder_line", data.founderName, tier.founderTitle),
-            x, y + 14, INK, false,
+        val l = data.living
+        val bell = Component.translatable(if (l.bellLinked) "gui.guildmark.empire.living.bell" else "gui.guildmark.empire.living.no_bell")
+        row(graphics, y, era.label, SOFT_INK, bell, if (l.bellLinked) GOOD_INK else WARN_INK)
+        row(graphics, y + ROW, Component.translatable("gui.guildmark.empire.founder_line", data.founderName, tier.founderTitle), INK)
+        row(graphics, y + ROW * 2, Component.translatable("gui.guildmark.empire.treasury_line", data.treasury, data.dailyTax, data.carriedMarks), INK)
+        row(graphics, y + ROW * 3, Component.translatable("gui.guildmark.empire.vitals_line", data.morale, data.prosperity, data.housing), INK)
+        val score = if (l.fortuneScore >= 0) "+${l.fortuneScore}" else l.fortuneScore.toString()
+        row(
+            graphics, y + ROW * 4, Component.translatable("gui.guildmark.empire.living.folk", l.residents, l.realBeds), INK,
+            Component.translatable(LivingCityBridge.KEY_PULSE_FORTUNE, Component.translatable(LivingCityBridge.fortuneKey(l.fortuneState)), score),
         )
-        graphics.text(
-            font,
-            Component.translatable("gui.guildmark.empire.treasury_line", data.treasury, data.dailyTax, data.carriedMarks),
-            x, y + 28, INK, false,
+        row(
+            graphics, y + ROW * 5,
+            Component.translatable("gui.guildmark.empire.living.food", l.foodStock, l.foodTarget, l.breadStock, l.aleStock),
+            if (l.rationing) BAD_INK else INK,
+            if (l.rationing) Component.translatable("gui.guildmark.empire.living.rationing") else null, BAD_INK,
         )
-        graphics.text(
-            font,
-            Component.translatable("gui.guildmark.empire.vitals_line", data.morale, data.prosperity, data.housing),
-            x, y + 42, INK, false,
+        val tierNow = AetherTier.of(l.aetherStrain.toDouble())
+        row(
+            graphics, y + ROW * 6, Component.translatable("gui.guildmark.empire.living.stores", l.candleStock, l.coalStock, l.ironStock), INK,
+            Component.translatable("gui.guildmark.empire.living.aether", l.aetherStrain, tierNow.label),
+            if (tierNow >= AetherTier.SCARRED) BAD_INK else SOFT_INK,
         )
-        graphics.text(
-            font,
-            Component.translatable("gui.guildmark.empire.counts_line", data.plotCount, data.districtCount, data.activeLawIds.size),
-            x, y + 56, SOFT_INK, false,
-        )
+        row(graphics, y + ROW * 7, Component.translatable(LivingCityBridge.KEY_PULSE_MOOD, Component.translatable(l.moodReasonKey)), INK)
+        if (l.missingBuildSummary.isNotEmpty()) {
+            row(graphics, y + ROW * 8, Component.translatable(LivingCityBridge.KEY_PULSE_WAITING, l.missingBuildSummary), WARN_INK)
+        } else {
+            row(
+                graphics, y + ROW * 8,
+                Component.translatable("gui.guildmark.empire.counts_line", data.plotCount, data.districtCount, data.activeLawIds.size), SOFT_INK,
+            )
+        }
     }
 
     private fun renderCharterText(graphics: GuiGraphicsExtractor, x: Int, y: Int) {

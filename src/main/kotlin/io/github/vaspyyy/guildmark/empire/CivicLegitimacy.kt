@@ -14,8 +14,6 @@ import io.github.vaspyyy.guildmark.progression.Progression
 import io.github.vaspyyy.guildmark.progression.Skill
 import io.github.vaspyyy.guildmark.progression.Skills
 import io.github.vaspyyy.guildmark.townsfolk.TownRole
-import io.github.vaspyyy.guildmark.townsfolk.Towns
-import io.github.vaspyyy.guildmark.townsfolk.Townsfolk
 import io.github.vaspyyy.guildmark.trade.TradeHouses
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
@@ -287,8 +285,10 @@ object CivicLegitimacy {
         )
         store.addCity(city)
 
-        // Plug straight into Guildmark's TownZones so animated crowds, street chatter, and routines activate here
-        Townsfolk.registerTown(level, city.center, city.radius)
+        // A real village bell for the city's folk (its own village's, or a Civic Bell Post raised beside the centre), and the crowd
+        // zone set beside the village's so the two never wipe each other
+        city.bellPos = LivingCityBridge.ensureTownBell(level, city, null)
+        LivingCityBridge.syncZoneSafely(level, city, city.bellPos)
         seedFoundingFolk(level, city)
 
         GuildNews.add(level, "news.guildmark.empire.chartered", name, founderName)
@@ -303,10 +303,12 @@ object CivicLegitimacy {
         return city
     }
 
-    /** Spawns a small founding civic nucleus (guard, merchant, citizen) on solid ground if chunks are loaded. */
+    /**
+     * Spawns a small founding civic nucleus (guard, merchant, citizen) on solid ground if chunks are loaded: residents of the city's
+     * bell where it rings one, so they keep its homes, beds and days from the first.
+     */
     private fun seedFoundingFolk(level: ServerLevel, city: CharterCity) {
         if (!level.isLoaded(city.center)) return
-        val town = Towns.at(level, city.center)
         val offsets = listOf(
             Triple(3, 2, TownRole.GUARD),
             Triple(-3, 2, TownRole.MERCHANT),
@@ -316,7 +318,7 @@ object CivicLegitimacy {
             val col = city.center.offset(dx, 0, dz)
             if (!level.isLoaded(col)) continue
             val surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col)
-            Townsfolk.spawn(level, surface, role, home = city.center, town = town)
+            LivingCityBridge.spawnTownsperson(level, city, surface, role, home = city.center)
         }
     }
 }

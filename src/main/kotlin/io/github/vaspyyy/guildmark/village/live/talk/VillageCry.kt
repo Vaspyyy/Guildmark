@@ -243,15 +243,20 @@ object VillageCry {
             val what = Component.translatable("chat.guildmark.bellman.crew", project.title)
             out.add(Item(listOf(Cry("bellman_crew_start", detailed("bellman_crew_start", what), null, 1)), listOf(id)))
         }
-        // A birth, newcomers: as the village's chronicle has them
+        // A birth, newcomers, and a chartered city's history (its laws, buildings, ages and feasts): as the village's chronicle has them
         for (ch in rec.chronicle) {
             val line = when (ch.kind) {
                 "born" -> "bellman_born"
                 "arrived" -> "bellman_arrived"
+                "empire_law_on", "empire_law_off", "empire_built", "empire_staked", "empire_era", "empire_tier", "empire_feast",
+                "empire_wonder" -> "bellman_${ch.kind}"
                 else -> continue
             }
             val id = "${ch.kind}.${ch.day}.${ch.arg}"
-            if (fresh(today, ch.day) && untold(id)) out.add(Item(listOf(Cry(line, said(line), null, 1)), listOf(id)))
+            if (!fresh(today, ch.day) || !untold(id)) continue
+            // The city's lines name what they are about (already in words: the law, the building, the age), in grey after the cry
+            val text = if (ch.kind.startsWith("empire_") && ch.arg.isNotEmpty()) detailed(line, Component.literal(ch.arg)) else said(line)
+            out.add(Item(listOf(Cry(line, text, null, if (ch.kind == "empire_law_off") 0 else 1)), listOf(id)))
         }
     }
 

@@ -1,8 +1,6 @@
 package io.github.vaspyyy.guildmark.empire
 
 import io.github.vaspyyy.guildmark.block.VillageBoards
-import io.github.vaspyyy.guildmark.townsfolk.Townsfolk
-import io.github.vaspyyy.guildmark.townsfolk.Townsperson
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
@@ -16,11 +14,11 @@ import net.minecraft.world.level.Level
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent
 import net.neoforged.neoforge.event.level.ExplosionEvent
 import java.util.UUID
-import kotlin.math.roundToInt
 
 /**
- * Lightweight abstract simulation for all chartered cities (matching Guildmark's low-TPS-cost
- * philosophy) plus the Morning Awakening moment and hand-built plot protection.
+ * The daily life of every chartered city, read from the world as it really stands ([LivingCityBridge.computeRealDayOutcome]: its
+ * bell's village, its folk and beds, its larder plots and market, its times and its Aether-Strain), plus the Morning Awakening
+ * moment and hand-built plot protection. Cheap: once a city-day, and the morning once a player-day.
  */
 object EmpireSim {
     /** Ticks between server-wide empire passes (once per second). */
@@ -35,9 +33,17 @@ object EmpireSim {
     /** Last in-game day each player heard their city's morning awakening (once per day per player). */
     private val morningDay = HashMap<UUID, Long>()
 
+    /** Each city's last real day as the Morning Herald tells it: the living pulse's summary and any word of families wanting homes. */
+    private val morningBrief = HashMap<Int, Component>()
+
+    /** Everything kept in memory is forgotten (server stop). */
     fun reset() {
         wasSleeping.clear()
         morningDay.clear()
+        morningBrief.clear()
+        LivingCityBridge.reset()
+        CityStockpile.reset()
+        CivicArchitecture.clearCache()
     }
 
     /** Server-wide throttled pass: reviews pending charter petitions and runs daily city accounting. */
@@ -55,45 +61,79 @@ object EmpireSim {
             }
         }
 
-        // 2. Abstract daily tick for each chartered city (O(cities), negligible cost)
+        // 2. Each chartered city's day, once a day
         var dirty = false
         for (city in store.cities) {
-            if (city.lastTickDay < today) {
-                val days = (today - city.lastTickDay).coerceIn(1L, 7L)
-                repeat(days.toInt()) { tickCityDay(level, city, today) }
-                city.lastTickDay = today
-                dirty = true
-            }
+            if (catchUp(level, city, today)) dirty = true
         }
         if (dirty) store.changed()
     }
 
-    /** Executes one abstract civic day for [city]: calculates morale, prosperity, and daily tax income. */
-    fun tickCityDay(level: ServerLevel, city: CharterCity, today: Long) {
-        val plotMarks = city.plots.sumOf { it.role.dailyMarks }
-        val plotFood = city.plots.sumOf { it.role.foodScore }
-        val plotMorale = city.plots.sumOf { it.role.moraleScore }
-        val lawTax = city.activeLaws.sumOf { it.taxDelta }
-        val lawMorale = city.activeLaws.sumOf { it.moraleDelta }
-        val lawProsperity = city.activeLaws.sumOf { it.prosperityDelta }
+    /**
+     * Runs [city]'s days up to [today] if it is behind: the days slept through or spent away (six at most) pass at the flat rate,
+     * leaving the chests and the market alone; only today reads and moves the town's real stock. Whether anything ran.
+     */
+    private fun catchUp(level: ServerLevel, city: CharterCity, today: Long): Boolean {
+        if (city.lastTickDay >= today) return false
+        val days = (today - city.lastTickDay).coerceIn(1L, 7L).toInt()
+        repeat(days - 1) { tickCityDay(level, city, today, catchUp = true) }
+        tickCityDay(level, city, today)
+        city.lastTickDay = today
+        return true
+    }
 
-        val targetMorale = (55 + plotMorale + lawMorale + city.stewards.size * 2).coerceIn(10, 100)
-        city.morale = ((city.morale * 0.7) + (targetMorale * 0.3)).roundToInt().coerceIn(0, 100)
+    /**
+     * One civic day of [city], as the world really has it: its bell made sure of ([LivingCityBridge.ensureTownBell]), bare folk taken
+     * into its village, the day's outcome ([LivingCityBridge.computeRealDayOutcome]: the larder's intake, the physical laws, the
+     * pulse) applied to its morale, prosperity and treasury, its crowd zone kept clear of its village's, the street told of rationing
+     * and feasts, and organic growth weighed ([growth]). A [catchUp] day (one slept through) only eases the numbers at the flat rate.
+     */
+    fun tickCityDay(level: ServerLevel, city: CharterCity, today: Long, catchUp: Boolean = false) {
+        if (catchUp) {
+            apply(city, LivingCityBridge.computeRealDayOutcome(level, city, city.bellPos, runStockpile = false))
+            return
+        }
+        val bell = LivingCityBridge.ensureTownBell(level, city, city.bellPos)
+        city.bellPos = bell
+        LivingCityBridge.adoptBareFolk(level, city, bell)
+        val out = LivingCityBridge.computeRealDayOutcome(level, city, bell)
+        apply(city, out)
+        LivingCityBridge.syncZoneSafely(level, city, bell)
+        CityStreetLife.reportRationing(city.id, out.pulse.rationing, today)
+        if (out.laws.feastHeld) CityStreetLife.markFeastHeld(city.id, today)
+        val brief = out.summary.copy()
+        growth(level, city, out.pulse)?.let { brief.append(" ").append(it) }
+        morningBrief[city.id] = brief
+    }
 
-        val foodHealth = (plotFood * 2).coerceAtMost(25)
-        val districtBonus = (city.districts.size * 4).coerceAtMost(24)
-        val eraBonus = (city.era.number - 1) * 6
-        val targetProsperity = (28 + foodHealth + districtBonus + lawProsperity + eraBonus + (city.plots.size * 3).coerceAtMost(30)).coerceIn(10, 100)
-        city.prosperity = ((city.prosperity * 0.75) + (targetProsperity * 0.25)).roundToInt().coerceIn(0, 100)
+    /** The day's [out]come on [city]: morale and prosperity eased toward their targets, the day's Marks into the treasury. */
+    private fun apply(city: CharterCity, out: LivingCityBridge.DayOutcome) {
+        city.morale = (city.morale + out.moraleDelta).coerceIn(0, 100)
+        city.prosperity = (city.prosperity + out.prosperityDelta).coerceIn(0, 100)
+        city.dailyTaxIncome = out.taxMarks
+        city.treasury = (city.treasury + out.taxMarks).coerceAtLeast(0)
+    }
 
-        val baseTax = 4 + city.tier.ordinal * 8 + plotMarks + lawTax
-        val moraleFactor = 0.6 + (city.morale / 100.0) * 0.6
-        val income = (baseTax * moraleFactor).roundToInt().coerceAtLeast(1)
-        city.dailyTaxIncome = income
-        city.treasury += income
-
-        // Keep TownZones in sync with city radius
-        Townsfolk.registerTown(level, city.center, city.radius)
+    /**
+     * Organic growth, weighed while [city]'s centre is loaded and it has room for another site: when every bed is taken and there is
+     * food to spare ([OrganicGrowth.checkOrganicDemand]), the town stakes a community Cottage itself (Free Charters, Marks in the
+     * treasury: [CivicBuilder.commissionAuto] on [OrganicGrowth.findAutoCottageSpot]'s ground) or the founder hears families are
+     * waiting. The Morning Herald's words for it, or null for nothing to tell.
+     */
+    private fun growth(level: ServerLevel, city: CharterCity, pulse: LivingCityBridge.CityPulse): Component? {
+        if (!level.isLoaded(city.center) || city.buildSites.size >= OrganicGrowth.MAX_SITES) return null
+        val verdict = OrganicGrowth.checkOrganicDemand(city, pulse.livingResidents, pulse.realBeds, pulse.surplus, false)
+        return when (verdict.action) {
+            GrowthAction.NONE -> null
+            GrowthAction.NOTIFY_FOUNDER -> verdict.message
+            GrowthAction.AUTO_STAKE -> {
+                val (origin, facing) = OrganicGrowth.findAutoCottageSpot(level, city) ?: return OrganicGrowth.noSpotLine(city)
+                val started = CivicBuilder.commissionAuto(level, city, ArchTemplate.COTTAGE, origin, facing)
+                if (!started.ok) return verdict.message.copy().append(" ").append(started.message)
+                LivingCityBridge.noteChronicle(level, city.bellPos, LivingCityBridge.NOTE_STAKED, ArchTemplate.COTTAGE.label.string)
+                OrganicGrowth.stakedLine(city, origin)
+            }
+        }
     }
 
     /** Per-player tick: detects waking up at dawn inside a chartered city and triggers the Morning Awakening. */
@@ -118,12 +158,14 @@ object EmpireSim {
 
         val city = Empires.cityAt(level, player.blockPosition()) ?: return
         morningDay[player.uuid] = today
+        // Waking can come before the server's pass for the new day: run it first, so the herald tells of today
+        if (catchUp(level, city, today)) Empires.get(level).changed()
         triggerMorning(level, player, city)
     }
 
     /**
-     * Plays the city's morning awakening moment: a resonant dawn bell, an era-flavoured morning
-     * herald, and nearby townsfolk turning toward the founder to greet the new day.
+     * Plays the city's morning awakening moment: a resonant dawn bell, an era-flavoured morning herald, for the founder the town's
+     * real pulse (yesterday's day as it went, and what the builders still wait for), and a townsperson or two walking over to wave.
      */
     fun triggerMorning(level: ServerLevel, player: ServerPlayer, city: CharterCity) {
         val bellPitch = when (city.tier) {
@@ -146,11 +188,14 @@ object EmpireSim {
                 .withStyle(ChatFormatting.GOLD),
         )
 
-        // Nearby townsfolk notice the founder stepping into the morning square
-        val nearby = level.getEntitiesOfClass(Townsperson::class.java, player.boundingBox.inflate(18.0, 6.0, 18.0)) { it.isAlive }
-        for (folk in nearby.take(5)) {
-            folk.lookControl.setLookAt(player, 30f, 30f)
+        if (isFounder) {
+            morningBrief[city.id]?.let { player.sendSystemMessage(it.copy().withStyle(ChatFormatting.YELLOW)) }
+            val waiting = BuildStockpile.missingSummary(level, city.id)
+            if (waiting.isNotEmpty()) {
+                player.sendSystemMessage(Component.translatable(LivingCityBridge.KEY_PULSE_WAITING, waiting).withStyle(ChatFormatting.GOLD))
+            }
         }
+        CityStreetLife.triggerMorningGreeting(level, player, city)
     }
 
     /** Elevates [city] to its next [CityTier] when plot, treasury, and prosperity requirements are met. */
@@ -178,7 +223,8 @@ object EmpireSim {
         city.treasury -= next.elevationCost
         city.tier = next
         Empires.get(level).changed()
-        Townsfolk.registerTown(level, city.center, city.radius)
+        LivingCityBridge.syncZoneSafely(level, city, city.bellPos)
+        LivingCityBridge.noteChronicle(level, city.bellPos, LivingCityBridge.NOTE_TIER, next.label.string)
         level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 0.9f)
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0f, 0.8f)
         return CivicLegitimacy.Verdict(
@@ -226,6 +272,7 @@ object EmpireSim {
 
         city.era = next
         Empires.get(level).changed()
+        LivingCityBridge.noteChronicle(level, city.bellPos, LivingCityBridge.NOTE_ERA, next.label.string)
         level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 0.85f)
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0f, 0.75f)
         EmpireSoundCues.playEraAscension(level, city.center)

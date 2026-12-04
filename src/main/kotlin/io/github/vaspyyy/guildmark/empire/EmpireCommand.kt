@@ -6,7 +6,6 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import io.github.vaspyyy.guildmark.block.VillageBoards
 import io.github.vaspyyy.guildmark.guild.TownControl
 import io.github.vaspyyy.guildmark.registry.ModItems
-import io.github.vaspyyy.guildmark.townsfolk.Townsfolk
 import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
@@ -335,11 +334,13 @@ object EmpireCommand {
                 )
                 .then(Commands.literal("ledger").executes { openLedger(it.source) })
                 .then(Commands.literal("soil").executes { inspectSoil(it.source) })
+                .then(Commands.literal("deliver").executes { deliver(it.source) })
                 .then(
                     Commands.literal("build")
+                        .then(Commands.literal("cancel").executes { cancelBuild(it.source) })
                         .then(
                             Commands.argument("template", StringArgumentType.word())
-                                .suggests { _, b -> SharedSuggestionProvider.suggest(CivicTemplate.entries.map { it.id }, b) }
+                                .suggests { _, b -> SharedSuggestionProvider.suggest(ArchTemplate.entries.map { it.id }, b) }
                                 .executes { commissionBuild(it.source, StringArgumentType.getString(it, "template")) },
                         ),
                 ),
@@ -439,6 +440,11 @@ object EmpireCommand {
             val names = city.stewards.joinToString(", ") { "${it.name} (${it.office.label.string})" }
             player.sendSystemMessage(Component.translatable("message.guildmark.empire.stewards_active", names).withStyle(ChatFormatting.GREEN))
         }
+        // How the city really stands: its bell's folk and beds, its larder and stores, its times, the Aether and the works' wants
+        val waiting = BuildStockpile.missingSummary(level, city.id)
+        val pulse = LivingCityBridge.samplePulse(level, city, city.bellPos)
+            .copy(waitingBuildMaterials = waiting.isNotEmpty(), waitingSummary = waiting)
+        for (line in LivingCityBridge.pulseLines(pulse)) player.sendSystemMessage(line.copy().withStyle(ChatFormatting.GRAY))
         return 1
     }
 
@@ -613,6 +619,7 @@ object EmpireCommand {
         city.lastDecreeDay = VillageBoards.day(source.level)
         city.lastDecreeId = law.id
         Empires.get(source.level).changed()
+        LivingCityBridge.noteLaw(source.level, city.bellPos, law, enact)
         val key = if (enact) "message.guildmark.empire.law_enacted" else "message.guildmark.empire.law_repealed"
         source.sendSuccess({ Component.translatable(key, law.label, city.name).withStyle(ChatFormatting.GOLD) }, false)
         return 1
@@ -729,9 +736,38 @@ object EmpireCommand {
         return 1
     }
 
+    /**
+     * `/empire deliver`: beside a worksite that still wants materials, hands over what the player carries for it; anywhere else in
+     * the city, gives the town's real market the stack in their hand.
+     */
+    private fun deliver(source: CommandSourceStack): Int {
+        val player = source.playerOrException
+        val level = source.level
+        val city = Empires.cityAt(level, player.blockPosition())
+        if (city == null) {
+            source.sendFailure(Component.translatable("message.guildmark.empire.not_in_city"))
+            return 0
+        }
+        val site = BuildStockpile.openNear(level, city.id, player.blockPosition(), DELIVER_REACH)
+        if (site != null) {
+            player.sendSystemMessage(BuildStockpile.depositFromPlayer(level, player, site))
+            return 1
+        }
+        val verdict = CityStockpile.depositHeldItemToMarket(level, player, city, city.bellPos)
+        if (!verdict.ok) {
+            source.sendFailure(verdict.message)
+            return 0
+        }
+        source.sendSuccess({ verdict.message.copy().withStyle(ChatFormatting.GOLD) }, false)
+        return 1
+    }
+
+    /** How near a worksite's barrel (or corner) `/empire deliver` hands over building materials rather than market goods. */
+    private const val DELIVER_REACH = 16.0
+
     private fun commissionBuild(source: CommandSourceStack, templateId: String): Int {
         val player = source.playerOrException
-        val tmpl = CivicTemplate.byId(templateId)
+        val tmpl = ArchTemplate.byId(templateId)
         if (tmpl == null) {
             source.sendFailure(Component.translatable("message.guildmark.empire.build.unknown", templateId))
             return 0
@@ -743,6 +779,16 @@ object EmpireCommand {
         }
         source.sendFailure(verdict.message)
         return 0
+    }
+
+    private fun cancelBuild(source: CommandSourceStack): Int {
+        val verdict = CivicBuilder.cancel(source.level, source.playerOrException)
+        if (!verdict.ok) {
+            source.sendFailure(verdict.message)
+            return 0
+        }
+        source.sendSuccess({ verdict.message.copy().withStyle(ChatFormatting.GOLD) }, false)
+        return 1
     }
 
     // ---- Op helpers ----
@@ -808,7 +854,7 @@ object EmpireCommand {
         val tier = CityTier.byId(tierId)
         city.tier = tier
         Empires.get(source.level).changed()
-        Townsfolk.registerTown(source.level, city.center, city.radius)
+        LivingCityBridge.syncZoneSafely(source.level, city, city.bellPos)
         source.sendSuccess({ Component.translatable("message.guildmark.empire.elevated", city.name, tier.label, tier.founderTitle, tier.radius).withStyle(ChatFormatting.GOLD) }, true)
         return 1
     }

@@ -7,6 +7,7 @@ import net.neoforged.bus.api.IEventBus
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.RegisterCommandsEvent
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import net.neoforged.neoforge.event.level.ExplosionEvent
 import net.neoforged.neoforge.event.server.ServerStoppedEvent
 import net.neoforged.neoforge.event.tick.PlayerTickEvent
@@ -34,11 +35,16 @@ object Empire {
         bus.addListener(ServerTickEvent.Post::class.java) {
             EmpireSim.tick(it.server)
             CivicBuilder.tick(it.server)
+            CityStreetLife.tick(it.server)
         }
         bus.addListener(PlayerTickEvent.Post::class.java) { (it.entity as? ServerPlayer)?.let(EmpireSim::tickPlayer) }
+        bus.addListener(PlayerInteractEvent.RightClickBlock::class.java, BuildStockpile::onUseBlock)
         bus.addListener(ExplosionEvent.Detonate::class.java, EmpireSim::onExplode)
         bus.addListener(EntityMobGriefingEvent::class.java, EmpireSim::onGrief)
-        bus.addListener(ServerStoppedEvent::class.java) { _ -> EmpireSim.reset() }
+        bus.addListener(ServerStoppedEvent::class.java) { _ ->
+            EmpireSim.reset()
+            CityStreetLife.clearRuntime()
+        }
         bus.addListener(RegisterCommandsEvent::class.java) { EmpireCommand.register(it.dispatcher) }
     }
 }

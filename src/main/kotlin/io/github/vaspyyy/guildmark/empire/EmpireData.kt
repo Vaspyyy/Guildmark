@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.saveddata.SavedData
 import net.minecraft.world.level.saveddata.SavedDataType
+import java.util.Optional
 import java.util.UUID
 import java.util.function.Supplier
 import kotlin.math.abs
@@ -335,6 +336,8 @@ class CharterCity(
     var nextPlotId: Int = 1,
     var nextDistrictId: Int = 1,
     var nextBuildId: Int = 1,
+    /** The village bell the city rings ([LivingCityBridge.ensureTownBell]), null until one stands: its people are that village's. */
+    var bellPos: BlockPos? = null,
 ) {
     val radius: Int get() = tier.radius
 
@@ -372,6 +375,7 @@ class CharterCity(
             val nextDistrictId: Int,
             val nextBuildId: Int,
             val buildSites: List<BuildSite>,
+            val bellPos: Optional<BlockPos>,
         )
 
         private val STATS_CODEC: Codec<Stats> = RecordCodecBuilder.create { i ->
@@ -387,6 +391,7 @@ class CharterCity(
                 Codec.INT.optionalFieldOf("next_district_id", 1).forGetter(Stats::nextDistrictId),
                 Codec.INT.optionalFieldOf("next_build_id", 1).forGetter(Stats::nextBuildId),
                 keptList(BuildSite.CODEC).keptField("build_sites") { listOf() }.forGetter(Stats::buildSites),
+                BlockPos.CODEC.optionalFieldOf("bell_pos").forGetter(Stats::bellPos),
             ).apply(i, ::Stats)
         }
 
@@ -403,10 +408,11 @@ class CharterCity(
                 Codec.STRING.optionalFieldOf("era", "charter").forGetter { it.era.id },
                 Codec.STRING.optionalFieldOf("charter_path", "agrarian").forGetter { it.charterPath.id },
                 Codec.LONG.optionalFieldOf("founded_day", 0L).forGetter(CharterCity::foundedDay),
-                STATS_CODEC.optionalFieldOf("stats", Stats(0, 60, 35, 0, -1L, -1L, "", 1, 1, 1, listOf())).forGetter {
+                STATS_CODEC.optionalFieldOf("stats", Stats(0, 60, 35, 0, -1L, -1L, "", 1, 1, 1, listOf(), Optional.empty())).forGetter {
                     Stats(
                         it.treasury, it.morale, it.prosperity, it.dailyTaxIncome,
                         it.lastTickDay, it.lastDecreeDay, it.lastDecreeId, it.nextPlotId, it.nextDistrictId, it.nextBuildId, it.buildSites,
+                        Optional.ofNullable(it.bellPos),
                     )
                 },
                 Codec.STRING.listOf().optionalFieldOf("laws", listOf()).forGetter { c -> c.activeLaws.map { it.id } },
@@ -441,6 +447,7 @@ class CharterCity(
                     nextPlotId = maxOf(stats.nextPlotId, (plots.maxOfOrNull { it.id } ?: 0) + 1),
                     nextDistrictId = maxOf(stats.nextDistrictId, (districts.maxOfOrNull { it.id } ?: 0) + 1),
                     nextBuildId = maxOf(stats.nextBuildId, (stats.buildSites.maxOfOrNull { it.id } ?: 0) + 1),
+                    bellPos = stats.bellPos.orElse(null),
                 )
             }
         }

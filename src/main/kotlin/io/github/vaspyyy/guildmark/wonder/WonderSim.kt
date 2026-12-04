@@ -9,6 +9,7 @@ import io.github.vaspyyy.guildmark.empire.Empires
 import io.github.vaspyyy.guildmark.empire.EmpireHudSync
 import io.github.vaspyyy.guildmark.empire.EmpireSoundCues
 import io.github.vaspyyy.guildmark.empire.Era
+import io.github.vaspyyy.guildmark.empire.LivingCityBridge
 import io.github.vaspyyy.guildmark.entity.EmpireEntities
 import io.github.vaspyyy.guildmark.entity.RiftArchonEntity
 import io.github.vaspyyy.guildmark.industry.IndustryRegistry
@@ -396,6 +397,7 @@ object WonderSim {
                 city.era = Era.TRANSCENDENT
             }
             empires.changed()
+            LivingCityBridge.noteChronicle(level, city.bellPos, LivingCityBridge.NOTE_WONDER, wonder.kind.label.string)
         }
         level.playSound(null, wonder.anchor, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.4f, 1.0f)
         level.sendParticles(ParticleTypes.END_ROD, wonder.anchor.x + 0.5, wonder.anchor.y + 20.0, wonder.anchor.z + 0.5, 90, 6.0, 12.0, 6.0, 0.08)

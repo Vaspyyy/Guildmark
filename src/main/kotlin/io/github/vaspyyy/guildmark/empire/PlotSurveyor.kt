@@ -1,8 +1,6 @@
 package io.github.vaspyyy.guildmark.empire
 
 import io.github.vaspyyy.guildmark.block.VillageBoards
-import io.github.vaspyyy.guildmark.townsfolk.Towns
-import io.github.vaspyyy.guildmark.townsfolk.Townsfolk
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
@@ -121,19 +119,14 @@ object PlotSurveyor {
             protectedPlot = true,
         )
 
-        // Staff the recognized plot with a real Guildmark Townsperson!
-        val town = Towns.at(level, city.center)
-        val worker = Townsfolk.spawn(
-            level = level,
-            at = pos,
-            role = role.workerRole,
-            work = anchor,
-            home = pos,
-            town = town,
-        )
+        // Staff the recognized plot with one of the town's own: a resident of its bell, who keeps its days
+        val worker = LivingCityBridge.spawnTownsperson(level, city, pos, role.workerRole, work = anchor, home = pos)
         plot.workerUuid = worker?.uuid
         city.plots.add(plot)
         store.changed()
+        // The census counts the town again, so the plot's beds and stations are its people's at once
+        LivingCityBridge.triggerRecount(level, city.bellPos, player.uuid)
+        LivingCityBridge.noteChronicle(level, city.bellPos, LivingCityBridge.NOTE_BUILT, role.label.string)
 
         level.playSound(null, pos, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.BLOCKS, 0.9f, 1.1f)
         return SurveyResult(

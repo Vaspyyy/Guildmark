@@ -108,6 +108,7 @@ PREFIXES = {
         "hud.guildmark.empire.", "gui.guildmark.machine.", "entity.guildmark.rival_marshal", "entity.guildmark.ward_golem.of",
         "entity.guildmark.airship", "entity.guildmark.steam_locomotive", "item.guildmark.airship_kit",
         "item.guildmark.locomotive_kit", "message.guildmark.vehicle.",
+        "empire.guildmark.living.", "message.guildmark.empire.living.", "village.guildmark.chronicle.empire_", "empire.guildmark.arch.", "empire.guildmark.mat.", "message.guildmark.empire.stockpile.", "say.guildmark.talk.detail.empire.", "message.guildmark.empire.street.", "say.guildmark.bellman_empire_",
     ),
 }
 

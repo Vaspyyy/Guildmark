@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component
  *   (active laws, era, newly surveyed plots, prosperity).
  * - Adds a clickable talk-screen dialogue choice ("About <CityName>...") so any citizen
  *   can give an immediate, voiced street-level pulse check of the city.
+ * - Talks of how the city really stands today ([CityStreetLife.offerLivingTopics] on its [LivingCityBridge.CityPulse]).
  */
 object EmpireTalk : TopicSource {
     override val id = "empire"
@@ -65,7 +66,14 @@ object EmpireTalk : TopicSource {
             }
         }
 
-        // 2. Active civic law chatter
+        // 2. How the city really stands: rationing, factory smog, works waiting on supplies, a feast, crowded homes
+        val pulse = LivingCityBridge.samplePulse(ask.level, city, city.bellPos, scanPlots = false)
+        CityStreetLife.offerLivingTopics(
+            ask, city, pulse.rationing, pulse.aetherStrain, CityStreetLife.waitingFor(city.id),
+            CityStreetLife.feastHeldToday(ask.level, city.id), pulse.livingResidents, pulse.realBeds, out,
+        )
+
+        // 3. Active civic law chatter
         val law = city.activeLaws.firstOrNull()
         if (law != null) {
             val detail = Speech.of("talk.detail.empire.law.${law.id}", city.name)
@@ -84,7 +92,7 @@ object EmpireTalk : TopicSource {
             }
         }
 
-        // 3. Hand-built plot & era growth chatter
+        // 4. Hand-built plot & era growth chatter
         val latestPlot = city.plots.lastOrNull()
         if (latestPlot != null) {
             val detail = Speech.of(
@@ -109,7 +117,7 @@ object EmpireTalk : TopicSource {
             }
         }
 
-        // 4. Geopolitical chatter about active treaties / alliances / wars with the 4 powers
+        // 5. Geopolitical chatter about active treaties / alliances / wars with the 4 powers
         val dip = io.github.vaspyyy.guildmark.war.DiplomacyData.peek(ask.level)
         val notable = dip?.powers?.firstOrNull {
             it.stance == io.github.vaspyyy.guildmark.war.DiplomaticStance.ALLIED ||
@@ -134,7 +142,7 @@ object EmpireTalk : TopicSource {
             }
         }
 
-        // 5. Era V World-Wonder awe & Endgame Convergence Crisis alarm
+        // 6. Era V World-Wonder awe & Endgame Convergence Crisis alarm
         val wonderData = io.github.vaspyyy.guildmark.wonder.WonderData.peek(ask.level)
         if (wonderData != null) {
             if (wonderData.crisis.active) {

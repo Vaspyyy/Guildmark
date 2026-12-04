@@ -12,6 +12,7 @@ import net.minecraft.network.chat.ComponentSerialization
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.resources.Identifier
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.Prediction
 import net.minecraft.world.item.ItemStack
@@ -42,10 +43,63 @@ data class OpenEmpireLedgerPayload(
     val pendingName: String,
     val carriedMarks: Int,
     val feedback: Component,
+    val living: LivingSnapshot = LivingSnapshot.NONE,
 ) : CustomPacketPayload {
 
-    data class BuildSnapshot(val templateId: String, val percent: Int)
+    /**
+     * A site going up: its [templateId], "Bakery: Walls (45%)" ([progress]), the material it waits on ([waitingFor], a [MaterialKind]
+     * id, "" for none) and what it still [needs] (empty once everything is in, or for a creative site).
+     */
+    data class BuildSnapshot(val templateId: String, val progress: Component, val waitingFor: String, val needs: Component)
     data class PathSnapshot(val pathId: String, val qualified: Boolean, val summary: Component)
+
+    /** The city's real pulse ([LivingCityBridge.CityPulse]) as the ledger shows it, and what its works still wait for. */
+    data class LivingSnapshot(
+        val bellLinked: Boolean,
+        val residents: Int,
+        val realBeds: Int,
+        val fortuneState: String,
+        val fortuneScore: Int,
+        val foodStock: Int,
+        val foodTarget: Int,
+        val rationing: Boolean,
+        val breadStock: Int,
+        val aleStock: Int,
+        val candleStock: Int,
+        val coalStock: Int,
+        val ironStock: Int,
+        val aetherStrain: Int,
+        val moodReasonKey: String,
+        val missingBuildSummary: String,
+    ) {
+        companion object {
+            val NONE = LivingSnapshot(false, 0, 0, "steady", 0, 0, 0, false, 0, 0, 0, 0, 0, 0, LivingCityBridge.REASON_STEADY, "")
+
+            fun of(pulse: LivingCityBridge.CityPulse, missingBuildSummary: String) = LivingSnapshot(
+                pulse.linkedVillage, pulse.livingResidents, pulse.realBeds, pulse.fortuneState, pulse.fortuneScore, pulse.foodStock,
+                pulse.foodTarget, pulse.rationing, pulse.breadStock, pulse.aleStock, pulse.candleStock, pulse.coalStock, pulse.ironStock,
+                pulse.aetherStrain, pulse.moodReasonKey, missingBuildSummary,
+            )
+
+            fun write(buf: RegistryFriendlyByteBuf, s: LivingSnapshot) {
+                buf.writeBoolean(s.bellLinked)
+                for (n in intArrayOf(s.residents, s.realBeds)) buf.writeVarInt(n)
+                buf.writeUtf(s.fortuneState)
+                buf.writeVarInt(s.fortuneScore)
+                buf.writeVarInt(s.foodStock)
+                buf.writeVarInt(s.foodTarget)
+                buf.writeBoolean(s.rationing)
+                for (n in intArrayOf(s.breadStock, s.aleStock, s.candleStock, s.coalStock, s.ironStock, s.aetherStrain)) buf.writeVarInt(n)
+                buf.writeUtf(s.moodReasonKey)
+                buf.writeUtf(s.missingBuildSummary)
+            }
+
+            fun read(buf: RegistryFriendlyByteBuf) = LivingSnapshot(
+                buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
+                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readUtf(),
+            )
+        }
+    }
 
     override fun type(): CustomPacketPayload.Type<OpenEmpireLedgerPayload> = TYPE
 
@@ -74,7 +128,9 @@ data class OpenEmpireLedgerPayload(
                 buf.writeVarInt(p.activeBuilds.size)
                 for (b in p.activeBuilds) {
                     buf.writeUtf(b.templateId)
-                    buf.writeVarInt(b.percent)
+                    ComponentSerialization.STREAM_CODEC.encode(buf, b.progress)
+                    buf.writeUtf(b.waitingFor)
+                    ComponentSerialization.STREAM_CODEC.encode(buf, b.needs)
                 }
                 buf.writeVarInt(p.paths.size)
                 for (path in p.paths) {
@@ -86,6 +142,7 @@ data class OpenEmpireLedgerPayload(
                 buf.writeUtf(p.pendingName)
                 buf.writeVarInt(p.carriedMarks)
                 ComponentSerialization.STREAM_CODEC.encode(buf, p.feedback)
+                LivingSnapshot.write(buf, p.living)
             },
             { buf ->
                 val hasCity = buf.readBoolean()
@@ -103,7 +160,11 @@ data class OpenEmpireLedgerPayload(
                 val plotCount = buf.readVarInt()
                 val districtCount = buf.readVarInt()
                 val laws = List(buf.readVarInt().coerceIn(0, 64)) { buf.readUtf() }
-                val builds = List(buf.readVarInt().coerceIn(0, 32)) { BuildSnapshot(buf.readUtf(), buf.readVarInt()) }
+                val builds = List(buf.readVarInt().coerceIn(0, 32)) {
+                    BuildSnapshot(
+                        buf.readUtf(), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readUtf(), ComponentSerialization.STREAM_CODEC.decode(buf),
+                    )
+                }
                 val paths = List(buf.readVarInt().coerceIn(0, 16)) {
                     PathSnapshot(buf.readUtf(), buf.readBoolean(), ComponentSerialization.STREAM_CODEC.decode(buf))
                 }
@@ -111,10 +172,11 @@ data class OpenEmpireLedgerPayload(
                 val pendingName = buf.readUtf()
                 val carriedMarks = buf.readVarInt()
                 val feedback = ComponentSerialization.STREAM_CODEC.decode(buf)
+                val living = LivingSnapshot.read(buf)
                 OpenEmpireLedgerPayload(
                     hasCity, cityName, tierId, eraId, founderName, isFounder, inCityBounds,
                     treasury, dailyTax, morale, prosperity, housing, plotCount, districtCount,
-                    laws, builds, paths, siteReady, pendingName, carriedMarks, feedback,
+                    laws, builds, paths, siteReady, pendingName, carriedMarks, feedback, living,
                 )
             },
         )
@@ -185,12 +247,15 @@ object EmpirePayloads {
                 plotCount = city.plots.size,
                 districtCount = city.districts.size,
                 activeLawIds = city.activeLaws.map { it.id },
-                activeBuilds = city.buildSites.map { OpenEmpireLedgerPayload.BuildSnapshot(it.template.id, it.progressPercent) },
+                activeBuilds = city.buildSites.map { buildSnapshot(level, city, it) },
                 paths = paths,
                 siteReady = siteReady,
                 pendingName = pending,
                 carriedMarks = carried,
                 feedback = feedback,
+                living = OpenEmpireLedgerPayload.LivingSnapshot.of(
+                    LivingCityBridge.samplePulse(level, city, city.bellPos), BuildStockpile.missingSummary(level, city.id),
+                ),
             )
         } else {
             OpenEmpireLedgerPayload(
@@ -218,6 +283,18 @@ object EmpirePayloads {
             )
         }
         PacketDistributor.sendToPlayer(player, payload)
+    }
+
+    /** [site] as the Works tab shows it: its stage and progress, what its builders wait on and what it still needs. */
+    private fun buildSnapshot(level: ServerLevel, city: CharterCity, site: BuildSite): OpenEmpireLedgerPayload.BuildSnapshot {
+        val bp = CivicArchitecture.blueprint(level, site.origin, site.facing, site.template, CivicArchitecture.seedFor(city.id, site.id))
+        val ledger = BuildStockpile.ledger(level, city.id, site.id)
+        return OpenEmpireLedgerPayload.BuildSnapshot(
+            site.template.id,
+            CivicArchitecture.progressLine(bp, site.stepIndex),
+            ledger?.pausedMissing.orEmpty(),
+            ledger?.takeIf { !it.complete }?.let { BuildStockpile.describeNeeds(it) } ?: Component.empty(),
+        )
     }
 
     fun handleAction(player: ServerPlayer, action: String, arg: String) {
@@ -264,6 +341,7 @@ object EmpirePayloads {
                     city.lastDecreeDay = VillageBoards.day(level)
                     city.lastDecreeId = law.id
                     Empires.get(level).changed()
+                    LivingCityBridge.noteLaw(level, city.bellPos, law, enacted)
                     val key = if (enacted) "message.guildmark.empire.law_enacted" else "message.guildmark.empire.law_repealed"
                     Component.translatable(key, law.label, city.name).withStyle(ChatFormatting.DARK_GREEN)
                 }
@@ -320,11 +398,31 @@ object EmpirePayloads {
                 }
             }
             "build" -> {
-                val tmpl = CivicTemplate.byId(arg)
+                val tmpl = ArchTemplate.byId(arg)
                 if (tmpl == null) {
                     Component.translatable("message.guildmark.empire.build.unknown", arg).withStyle(ChatFormatting.DARK_RED)
                 } else {
                     val v = CivicBuilder.commission(level, player, tmpl)
+                    v.message.copy().withStyle(if (v.ok) ChatFormatting.DARK_GREEN else ChatFormatting.DARK_RED)
+                }
+            }
+            "deliver" -> {
+                // The Works tab's Deliver Supplies: what the player carries for the nearest site that still wants anything
+                val city = Empires.cityAt(level, player.blockPosition())
+                val ledger = city?.let { BuildStockpile.openNear(level, it.id, player.blockPosition()) }
+                when {
+                    city == null -> Component.translatable("message.guildmark.empire.not_in_city").withStyle(ChatFormatting.DARK_RED)
+                    ledger == null -> Component.translatable("message.guildmark.empire.living.deliver.no_site", city.name).withStyle(ChatFormatting.DARK_RED)
+                    else -> BuildStockpile.depositFromPlayer(level, player, ledger)
+                }
+            }
+            "deliver_goods" -> {
+                // The Overview's Deliver Held Goods: the stack in hand to the town's real market
+                val city = Empires.cityAt(level, player.blockPosition())
+                if (city == null) {
+                    Component.translatable("message.guildmark.empire.not_in_city").withStyle(ChatFormatting.DARK_RED)
+                } else {
+                    val v = CityStockpile.depositHeldItemToMarket(level, player, city, city.bellPos)
                     v.message.copy().withStyle(if (v.ok) ChatFormatting.DARK_GREEN else ChatFormatting.DARK_RED)
                 }
             }

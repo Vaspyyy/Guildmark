@@ -1,0 +1,18 @@
+{
+  "say.guildmark.talk.detail.empire.founder": "Good day, %1$s of %2$s.",
+  "say.guildmark.talk.detail.empire.law.open_markets": "The Open Markets edict has carts rolling into %s since first light.",
+  "say.guildmark.talk.detail.empire.law.night_watch": "Folk sleep easier in %s with the Night Watch walking the cobbles.",
+  "say.guildmark.talk.detail.empire.law.harvest_tithe": "The Harvest Tithe fills the coffers of %s, though the farmers grumble a bit.",
+  "say.guildmark.talk.detail.empire.law.feast_days": "Everyone in %s is already looking forward to the next Feast Day!",
+  "say.guildmark.talk.detail.empire.law.ward_lighting": "Fine work keeping the lamps burning across %s after dark.",
+  "say.guildmark.talk.detail.empire.law.free_charters": "With Free Craft Charters in %s, new hands are asking for workshops.",
+  "say.guildmark.talk.detail.empire.plot": "Have you seen %1$s? A proper %2$s makes the whole street livelier.",
+  "say.guildmark.talk.detail.empire.mood.high": "%1$s thrives as a %2$s (%3$s): %4$s active plots, prosperity %5$s/100.",
+  "say.guildmark.talk.detail.empire.mood.steady": "%1$s holds steady as a %2$s (%3$s): %4$s active plots, prosperity %5$s/100.",
+  "say.guildmark.talk.detail.empire.mood.low": "Times feel lean in %1$s (%2$s, %3$s): %4$s active plots, prosperity %5$s/100.",
+  "say.guildmark.talk.detail.empire.diplomacy.allied": "Word from the square: our Sovereign Alliance with %s brings steady trade and peace.",
+  "say.guildmark.talk.detail.empire.diplomacy.trade_pact": "Merchants are busy unloading goods from our Trade Pact with %s.",
+  "say.guildmark.talk.detail.empire.diplomacy.at_war": "Folk are stockpiling steel and grain: we are at war with %s!",
+  "say.guildmark.talk.detail.empire.wonder": "Folk from leagues away stare up at the %s towering over %s!",
+  "say.guildmark.talk.detail.empire.crisis": "The sky is splitting above %s: Phase %s of the Convergence Crisis is upon us!"
+}
